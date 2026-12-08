@@ -1,0 +1,137 @@
+[
+ {
+  "sesion": 1,
+  "dia": "Semana 1 · martes",
+  "tema": "Repaso y lanzamiento: MP, MOD, CIF; costo, gasto e inversión",
+  "ejercicio_clase": "Clasificar las 20 erogaciones de la Panadería El Buen Trigo y hallar el costo unitario ($1.180).",
+  "avance_excel": "Avance 1: elegir la empresa del Grupo Colaborativo, llenar la ficha de la empresa y revisar la tarjeta de datos.",
+  "plataforma": "Registrarse y unirse a la empresa con el código de 6 letras. Llenar la pestaña «Ficha de la empresa» (con logo) y revisar Mi Fábrica → «Avance 1 · Ficha y tarjeta de datos».",
+  "evidencia": "Ficha de la empresa completa."
+ },
+ {
+  "sesion": 2,
+  "dia": "Semana 1 · jueves",
+  "tema": "Costos por procesos: departamentos y diferencia con órdenes de producción",
+  "ejercicio_clase": "Repartir los costos de la panadería en Mezcla y amasado ($700) y Horneado y empaque ($480).",
+  "avance_excel": "Avance 2: costos de MP, MOD y CIF por departamento y costo unitario frente al precio.",
+  "plataforma": "Mi Fábrica → «Avance 2 · Costos por departamento».",
+  "evidencia": "Informe de costos por departamento con ✔."
+ },
+ {
+  "sesion": 3,
+  "dia": "Semana 1 · viernes",
+  "tema": "Informe de cantidades: unidades por distribuir y distribuidas",
+  "ejercicio_clase": "Abril en la panadería: 12.500 iniciadas, 11.600 a bodega, 900 en proceso.",
+  "avance_excel": "Avance 3: informe de cantidades de la fábrica.",
+  "plataforma": "Mi Fábrica → «Avance 3 · Informe de cantidades».",
+  "evidencia": "Informe de cantidades con ✔ y quiz corto individual."
+ },
+ {
+  "sesion": 4,
+  "dia": "Semana 2 · martes",
+  "tema": "Producción equivalente y grado de avance",
+  "ejercicio_clase": "Unidades equivalentes de MP y de conversión de los dos departamentos de la panadería.",
+  "avance_excel": "Avance 4: producción equivalente de los dos departamentos.",
+  "plataforma": "Plan de clases → Sesión 4 → Empezar (Costos por procesos, mes 1): paso «Producción equivalente».",
+  "evidencia": "UE de MP y conversión con ✔."
+ },
+ {
+  "sesion": 5,
+  "dia": "Semana 2 · jueves",
+  "tema": "Informe de costos del Depto 1",
+  "ejercicio_clase": "Costo unitario de Mezcla ($685), costo transferido y costo en proceso.",
+  "avance_excel": "Avance 5: informe de costos del Depto 1 con comprobación.",
+  "plataforma": "Costos por procesos, mes 1: paso «Costos y costo unitario» (Depto 1).",
+  "evidencia": "Informe del Depto 1 que cuadra."
+ },
+ {
+  "sesion": 6,
+  "dia": "Semana 2 · viernes",
+  "tema": "Informe de costos del Depto 2 y costo unitario final",
+  "ejercicio_clase": "Horneado recibe $685 y agrega $500: costo final del pan $1.185.",
+  "avance_excel": "Avance 6: informe del Depto 2, costo unitario final y margen frente al precio.",
+  "plataforma": "Costos por procesos, mes 1: pasos «Costos y costo unitario» y «Distribución del costo» (Depto 2).",
+  "evidencia": "Costo unitario final con ✔."
+ },
+ {
+  "sesion": 7,
+  "dia": "Semana 3 · martes",
+  "tema": "Inventario inicial con promedio ponderado",
+  "ejercicio_clase": "Mayo en Mezcla con 500 panes de inventario inicial: costo unitario $710.",
+  "avance_excel": "Avance 7: mes 2 del Depto 1 con inventario inicial.",
+  "plataforma": "Plan de clases → Sesión 7 → Empezar (Mes 2 con inventario inicial).",
+  "evidencia": "Informe del mes 2 con ✔."
+ },
+ {
+  "sesion": 8,
+  "dia": "Semana 3 · jueves",
+  "tema": "Unidades perdidas normales y asientos contables",
+  "ejercicio_clase": "Junio con 2 % de pérdida normal y asientos de abril de la panadería.",
+  "avance_excel": "Avance 8: asientos contables del mes 1 y saldos de productos en proceso.",
+  "plataforma": "Costos por procesos, mes 1: paso «Asientos contables».",
+  "evidencia": "Asientos con saldos que cuadran."
+ },
+ {
+  "sesion": 9,
+  "dia": "Semana 3 · viernes",
+  "tema": "Estado de costos de producción y ventas (NIC 2 / Sección 13)",
+  "ejercicio_clase": "Estado de costos y de resultados de la panadería en abril.",
+  "avance_excel": "Avance 9: estado de costos de producción y ventas. PARTE 1 DEL ENTREGABLE.",
+  "plataforma": "Costos por procesos, mes 1: paso «Estado de costos» e «Informe final» (Imprimir / PDF).",
+  "evidencia": "Estado de costos de la empresa (evidencia de producto)."
+ },
+ {
+  "sesion": 10,
+  "dia": "Semana 4 · martes",
+  "tema": "Costo estándar: concepto, tipos y hoja de costo estándar",
+  "ejercicio_clase": "Hoja de costo estándar de un pan ($1.185).",
+  "avance_excel": "Avance 10: hoja de costo estándar del producto.",
+  "plataforma": "Plan de clases → Sesión 10 → Empezar (Costo estándar): paso «Hoja de costo estándar».",
+  "evidencia": "Hoja estándar con ✔."
+ },
+ {
+  "sesion": 11,
+  "dia": "Semana 4 · jueves",
+  "tema": "Variaciones de MP (precio y cantidad) y de MOD (tarifa y eficiencia)",
+  "ejercicio_clase": "Mayo en la panadería: 10.000 panes.",
+  "avance_excel": "Avance 11: cuatro variaciones de MP y MOD.",
+  "plataforma": "Costo estándar: pasos «Producción real» y «Variaciones de MP y MOD».",
+  "evidencia": "Variaciones con ✔."
+ },
+ {
+  "sesion": 12,
+  "dia": "Semana 4 · viernes",
+  "tema": "Variaciones de CIF e informe de variaciones con semáforo",
+  "ejercicio_clase": "Variaciones de presupuesto, capacidad y eficiencia de la panadería.",
+  "avance_excel": "Avance 12: variaciones de CIF, semáforo y recomendaciones.",
+  "plataforma": "Costo estándar: paso «Variaciones de CIF» (método presupuesto flexible) e «Informe final».",
+  "evidencia": "Informe de variaciones (evidencia de producto)."
+ },
+ {
+  "sesion": 13,
+  "dia": "Semana 5 · martes",
+  "tema": "Costos ABC: recursos, actividades e inductores",
+  "ejercicio_clase": "ABC del servicio de desayunos de la panadería: tasas por pedido, desayuno y entrega.",
+  "avance_excel": "Avance 13: mapa de actividades, costos y tasas del servicio de la empresa.",
+  "plataforma": "Plan de clases → Sesión 13 → Empezar (ABC del servicio): pasos «Recursos y actividades», «Costo de las actividades» y «Direccionadores y objetos de costo».",
+  "evidencia": "Mapa de actividades con ✔."
+ },
+ {
+  "sesion": 14,
+  "dia": "Semana 5 · jueves",
+  "tema": "ABC frente al costeo tradicional",
+  "ejercicio_clase": "Desayunos empresariales y sorpresa: ABC frente a tradicional.",
+  "avance_excel": "Avance 14: sistema ABC del servicio y comparación. PARTE 2 DEL ENTREGABLE.",
+  "plataforma": "ABC del servicio: paso «Costo y precio por objeto» (comparación con el tradicional) e «Informe final».",
+  "evidencia": "Sistema ABC del servicio (evidencia de producto)."
+ },
+ {
+  "sesion": 15,
+  "dia": "Semana 5 · viernes",
+  "tema": "Muestra final y entrevista de trabajo (APE)",
+  "ejercicio_clase": "Pitch de 5 minutos por Grupo Colaborativo y preguntas tipo entrevista.",
+  "avance_excel": "Presentar las partes 1 y 2 del entregable.",
+  "plataforma": "Pestaña «Ficha de la empresa» → marcar «Publicar en la galería» para la muestra.",
+  "evidencia": "Sustentación con rúbrica y entrevista (APE)."
+ }
+]

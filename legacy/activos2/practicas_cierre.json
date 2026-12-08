@@ -1,0 +1,174 @@
+[
+ {
+  "id": "a2c_kx02",
+  "titulo": "Práctica 1 · Cafeteras: costo con descuento y flete",
+  "hasta": "2026-11-30",
+  "orden": 1,
+  "fuente": "Cuaderno de ejercicios Activos II (cierre)",
+  "puntos": {
+   "kCF1": {
+    "etiqueta": "Kárdex CF1 Cafetera",
+    "valor": 626400,
+    "cant": 8
+   }
+  }
+ },
+ {
+  "id": "a2c_mo1_prom",
+  "titulo": "Práctica 2 · Mochilas: kárdex con promedio ponderado",
+  "hasta": "2026-11-30",
+  "orden": 2,
+  "fuente": "Cuaderno de ejercicios Activos II (cierre)",
+  "puntos": {
+   "kMO1": {
+    "etiqueta": "Kárdex MO1 Mochila (promedio)",
+    "valor": 512727,
+    "cant": 15
+   }
+  }
+ },
+ {
+  "id": "a2c_mo1_peps",
+  "titulo": "Práctica 2 · Mochilas: el mismo kárdex con PEPS",
+  "hasta": "2026-11-30",
+  "orden": 3,
+  "fuente": "Cuaderno de ejercicios Activos II (cierre)",
+  "puntos": {
+   "kMO1": {
+    "etiqueta": "Kárdex MO1 Mochila (PEPS)",
+    "valor": 540000,
+    "cant": 15
+   }
+  }
+ },
+ {
+  "id": "a2c_au1",
+  "titulo": "Práctica 3 · Audífonos: toma física y deterioro (VNR)",
+  "hasta": "2026-11-30",
+  "orden": 4,
+  "fuente": "Cuaderno de ejercicios Activos II (cierre)",
+  "puntos": {
+   "kAU1": {
+    "etiqueta": "Kárdex AU1 Audífonos",
+    "valor": 1104000,
+    "cant": 23
+   }
+  }
+ },
+ {
+  "id": "a2c_dif",
+  "titulo": "Práctica 4 · Seguro, arriendo y campaña pagados por anticipado",
+  "hasta": "2026-11-30",
+  "orden": 5,
+  "fuente": "Cuaderno de ejercicios Activos II (cierre)",
+  "puntos": {
+   "c170520": {
+    "etiqueta": "Cuenta 170520 Seguros y fianzas",
+    "valor": 4400000,
+    "cant": null
+   },
+   "c513095": {
+    "etiqueta": "Cuenta 513095 Seguros (gasto)",
+    "valor": 400000,
+    "cant": null
+   },
+   "c170525": {
+    "etiqueta": "Cuenta 170525 Arrendamientos pagados por anticipado",
+    "valor": 3000000,
+    "cant": null
+   },
+   "c171044": {
+    "etiqueta": "Cuenta 171044 Publicidad (diferido)",
+    "valor": 3000000,
+    "cant": null
+   },
+   "c516515": {
+    "etiqueta": "Cuenta 516515 Amortización de cargos diferidos",
+    "valor": 600000,
+    "cant": null
+   }
+  }
+ },
+ {
+  "id": "a2c_int",
+  "titulo": "Práctica 5 · Licencia de software: intangible y su amortización",
+  "hasta": "2026-11-30",
+  "orden": 6,
+  "fuente": "Cuaderno de ejercicios Activos II (cierre)",
+  "puntos": {
+   "c163505": {
+    "etiqueta": "Cuenta 163505 Licencias",
+    "valor": 3600000,
+    "cant": null
+   },
+   "c169840": {
+    "etiqueta": "Cuenta 169840 Amortización acumulada licencias",
+    "valor": -100000,
+    "cant": null
+   },
+   "c516510": {
+    "etiqueta": "Cuenta 516510 Amortización de intangibles (gasto)",
+    "valor": 100000,
+    "cant": null
+   }
+  }
+ },
+ {
+  "id": "a2c_inv",
+  "titulo": "Práctica 6 · CDT: inversión y rendimiento causado",
+  "hasta": "2026-11-30",
+  "orden": 7,
+  "fuente": "Cuaderno de ejercicios Activos II (cierre)",
+  "puntos": {
+   "c122505": {
+    "etiqueta": "Cuenta 122505 CDT",
+    "valor": 10100000,
+    "cant": null
+   }
+  }
+ },
+ {
+  "id": "a2c_integ",
+  "titulo": "Práctica final · Integrador: el activo de mi empresa al 30 de noviembre",
+  "hasta": "2026-11-30",
+  "orden": 8,
+  "fuente": "Cuaderno de ejercicios Activos II (cierre)",
+  "puntos": {
+   "kPR1": {
+    "etiqueta": "Kárdex PR1 Parlante",
+    "valor": 590800,
+    "cant": 14
+   },
+   "c170545": {
+    "etiqueta": "Cuenta 170545 Suscripciones",
+    "valor": 2200000,
+    "cant": null
+   },
+   "c519510": {
+    "etiqueta": "Cuenta 519510 Suscripciones (gasto)",
+    "valor": 200000,
+    "cant": null
+   },
+   "c161005": {
+    "etiqueta": "Cuenta 161005 Marcas",
+    "valor": 6000000,
+    "cant": null
+   },
+   "c169810": {
+    "etiqueta": "Cuenta 169810 Amortización marcas",
+    "valor": -100000,
+    "cant": null
+   },
+   "c516595": {
+    "etiqueta": "Cuenta 516595 Otras amortizaciones (gasto)",
+    "valor": 100000,
+    "cant": null
+   },
+   "c121515": {
+    "etiqueta": "Cuenta 121515 Bonos ordinarios",
+    "valor": 5075000,
+    "cant": null
+   }
+  }
+ }
+]

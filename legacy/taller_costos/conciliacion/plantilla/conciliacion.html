@@ -1,0 +1,500 @@
+<!doctype html><html lang="es"><head><meta name="csrf-token" content="{{ csrf_token }}"><title>Conciliación bancaria · Activos I</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Conciliación Bancaria Activos I</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: una sola columna de pasos numerados (el orden de la conciliación), tablas tipo libro con su propio scroll */
+:root{
+  --bg:#f6f8f4; --surface:#ffffff; --sunk:#eef2ea; --line:#d5ddd0; --fg:#1b2419; --muted:#5b6858;
+  --accent:#2f7d0a; --accent-ink:#ffffff; --accent-soft:#e3f1d8;
+  --in:#1d6b3a; --out:#a3361f; --warn:#8a5a00; --warn-soft:#fdf1d6; --ok-soft:#e3f1d8; --bad-soft:#fbe3dc;
+  --f-display:"Archivo","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141a13; --surface:#1c241b; --sunk:#232d21; --line:#344131; --fg:#e7eee4; --muted:#9caa98;
+  --accent:#7ccf4a; --accent-ink:#0f170d; --accent-soft:#25371c;
+  --in:#7fd39a; --out:#f0907a; --warn:#f0c060; --warn-soft:#3a2f14; --ok-soft:#22361b; --bad-soft:#3c211b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a13; --surface:#1c241b; --sunk:#232d21; --line:#344131; --fg:#e7eee4; --muted:#9caa98;
+  --accent:#7ccf4a; --accent-ink:#0f170d; --accent-soft:#25371c;
+  --in:#7fd39a; --out:#f0907a; --warn:#f0c060; --warn-soft:#3a2f14; --ok-soft:#22361b; --bad-soft:#3c211b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.3rem;font-weight:700;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-num);font-size:.9rem;color:var(--accent);font-weight:600}
+p{margin:0}
+.lead{color:var(--muted);max-width:68ch}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+header{display:grid;gap:10px}
+section{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:14px}
+.hint{font-size:.92rem;color:var(--muted);max-width:75ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label.f{display:grid;gap:4px;font-size:.82rem;color:var(--muted);font-weight:600;min-width:0;flex:1 1 180px}
+input,select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:right}
+button{font:inherit;font-weight:600;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;cursor:pointer}
+button:hover{background:var(--sunk)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.primary:hover{filter:brightness(1.08)}
+button.danger{color:var(--out)}
+button.mini{padding:3px 8px;font-size:.85rem}
+.loader{background:var(--accent-soft);border-color:transparent}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.92rem}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th{font-family:var(--f-display);font-weight:700;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px;background:var(--sunk);border-bottom:1px solid var(--line);white-space:nowrap}
+th.num{text-align:right}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+td input{border-color:transparent;background:transparent;padding:5px 6px}
+td input:hover{border-color:var(--line)}
+td input:focus{border-color:var(--accent);background:var(--surface)}
+td.saldo{font-family:var(--f-num);text-align:right;white-space:nowrap;padding-right:10px;font-variant-numeric:tabular-nums}
+.c-fecha{width:150px}.c-doc{width:120px}.c-val{width:140px}.c-ok{width:52px;text-align:center}.c-x{width:40px}
+tr.ini td{background:var(--sunk);font-weight:600}
+tr.prev td{background:var(--warn-soft)}
+tr.checked td.c-ok{background:var(--ok-soft)}
+tfoot td{font-weight:700;background:var(--sunk);font-family:var(--f-num);text-align:right}
+tfoot td.lbl{font-family:var(--f-body);text-align:left}
+.ok{appearance:none;width:24px;height:24px;border:2px solid var(--line);border-radius:5px;display:inline-grid;place-content:center;cursor:pointer;margin:0;padding:0;background:var(--surface)}
+.ok:checked{border-color:var(--accent);background:var(--accent)}
+.ok:checked::after{content:"✓";color:var(--accent-ink);font-weight:800;font-size:16px;line-height:1}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:99px;background:var(--warn-soft);color:var(--warn);white-space:nowrap}
+.in{color:var(--in)}.out{color:var(--out)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);display:grid;gap:2px}
+.stat .k{font-size:.8rem;color:var(--muted);font-weight:600}
+.stat .v{font-family:var(--f-num);font-size:1.15rem;font-weight:600}
+.alert{border-radius:8px;padding:10px 14px;font-weight:600}
+.alert.good{background:var(--ok-soft);color:var(--in)}
+.alert.bad{background:var(--bad-soft);color:var(--out)}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two>*{min-width:0}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.conc td{padding:7px 10px}
+.conc td.num{white-space:nowrap}
+.conc tr.total td{font-weight:700;border-top:2px solid var(--fg);background:var(--sunk)}
+.conc .sub{color:var(--muted);font-size:.85rem}
+.cta-in{min-width:220px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem;color:var(--muted)}
+.legend b{color:var(--fg)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:20}
+.firmas{display:none}
+@media print{
+  body{background:#fff;color:#000;font-size:12px}
+  .noprint,button,.loader{display:none!important}
+  .card,.tbl{border-color:#999}
+  td input{border:none;padding:0}
+  .wrap{gap:14px;padding:0}
+  section{break-inside:avoid}
+  .firmas{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:40px}
+  .firmas div{border-top:1px solid #000;padding-top:4px;font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body data-api="{{ api_url }}">
+
+<div class="wrap">
+  <header>
+    <a class="noprint" href="{{ url_inicio }}" style="color:var(--muted);font-size:.9rem">← Volver al taller</a>
+    <span class="eyebrow">Activos I · Cuenta 1110 Bancos</span>
+    <h1>Conciliación bancaria</h1>
+    <p class="hint" id="estadoGuardado" aria-live="polite"></p>
+    <p class="lead">Registren en el libro auxiliar los movimientos de bancos de su empresa, copien el extracto, punteen lo que coincide y dejen que la página arme la conciliación por los dos caminos y los asientos de ajuste. Su trabajo se guarda solo.</p>
+  </header>
+
+  <section class="card loader noprint" aria-labelledby="t-cargar">
+    <h3 id="t-cargar" style="font-size:1rem">Cargar un caso</h3>
+    <div class="row">
+      <label class="f" for="caso">Caso
+        <select id="caso">
+          <option value="oct">Octubre · La caja en juego</option>
+          <option value="nov">Noviembre · libro diario y caja menor</option>
+          <option value="blanco">Hoja en blanco</option>
+        </select>
+      </label>
+      <label class="f" for="valX">Su consignación del arqueo (CONS-0002)
+        <input id="valX" class="num" inputmode="numeric" value="649.100">
+      </label>
+      <button id="btnCargar" class="primary">Cargar caso</button>
+    </div>
+    <div id="confirmBox" class="confirm" hidden>
+      <span>Esto reemplaza lo que ya registraron en la página.</span>
+      <button id="btnSi" class="danger mini">Sí, reemplazar</button>
+      <button id="btnNo" class="mini">Cancelar</button>
+    </div>
+    <p class="hint">La CONS-0002 es lo que cada grupo consignó después del arqueo de caja general. Si no la recuerdan, dejen 649.100 (lo recaudado menos la base de 200.000).</p>
+  </section>
+
+  <section aria-labelledby="t1">
+    <h2 id="t1"><span class="n">01</span> Datos de la empresa</h2>
+    <div class="card">
+      <div class="row">
+        <label class="f" for="empresa">Empresa del grupo<input id="empresa" placeholder="Razón social"></label>
+        <label class="f" for="nit">NIT<input id="nit" placeholder="900.000.000-0"></label>
+        <label class="f" for="banco">Banco y cuenta<input id="banco"></label>
+        <label class="f" for="periodo">Mes que se concilia<input id="periodo"></label>
+        <label class="f" for="elaboro">Elaboró<input id="elaboro" placeholder="Nombres del equipo"></label>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t2">
+    <h2 id="t2"><span class="n">02</span> Libro auxiliar de bancos (111005)</h2>
+    <p class="hint">Así ve la empresa su cuenta. <b class="in">Débito</b>: entra dinero al banco (consignaciones, transferencias recibidas). <b class="out">Crédito</b>: sale (cheques girados, transferencias pagadas). Las filas amarillas son partidas que quedaron pendientes en la conciliación anterior: ya están en el saldo inicial, solo se puntean.</p>
+    <div class="tbl">
+      <table id="tLibro">
+        <thead><tr><th class="c-fecha">Fecha</th><th class="c-doc">Documento</th><th>Detalle o tercero</th><th class="num c-val">Débito</th><th class="num c-val">Crédito</th><th class="num c-val">Saldo</th><th class="c-ok" title="Punteo">✓</th><th class="c-x noprint"></th></tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+    <div class="row noprint">
+      <button id="addLibro">+ Agregar movimiento</button>
+      <button id="addPrev">+ Agregar pendiente del mes anterior</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="t3">
+    <h2 id="t3"><span class="n">03</span> Extracto bancario</h2>
+    <p class="hint">Así ve el banco la cuenta, al revés que nosotros. <b class="out">Débito</b> o nota débito: el banco nos resta (cheques pagados, GMF, cuota de manejo). <b class="in">Crédito</b> o nota crédito: nos suma (consignaciones, transferencias recibidas, intereses). Copien cada renglón tal como viene en el extracto.</p>
+    <div class="tbl">
+      <table id="tExt">
+        <thead><tr><th class="c-fecha">Fecha</th><th>Descripción</th><th class="num c-val">Débito (resta)</th><th class="num c-val">Crédito (suma)</th><th class="num c-val">Saldo</th><th class="c-ok" title="Punteo">✓</th><th class="c-x noprint"></th></tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+    <div class="row noprint"><button id="addExt">+ Agregar renglón del extracto</button></div>
+  </section>
+
+  <section aria-labelledby="t4">
+    <h2 id="t4"><span class="n">04</span> Punteo</h2>
+    <p class="hint">Marquen con ✓, en el libro y en el extracto a la vez, cada movimiento que aparece igual en los dos. Un débito del libro se puntea con un crédito del extracto, y un crédito del libro con un débito del extracto. Lo que quede sin marca es una partida conciliatoria.</p>
+    <div class="row noprint">
+      <button id="btnAuto">Puntear automáticamente por valor</button>
+      <button id="btnLimpiar">Quitar todas las marcas</button>
+    </div>
+    <div class="stats" id="punteoStats"></div>
+    <div id="punteoMsg"></div>
+  </section>
+
+  <section aria-labelledby="t5">
+    <h2 id="t5"><span class="n">05</span> Partidas conciliatorias</h2>
+    <p class="hint">Para cada renglón del extracto sin marca, escriban la cuenta contrapartida del ajuste (por ejemplo 511595 GMF o 421005 Intereses). Si es un error del banco, escojan «Error del banco»: no lleva asiento, se le reclama.</p>
+    <div class="two">
+      <div class="card" style="align-content:start">
+        <h3 style="font-size:1rem">Solo en libros <span class="sub" style="font-weight:400;color:var(--muted)">· partidas de tiempo, sin asiento</span></h3>
+        <div class="tbl"><table><thead><tr><th>Partida</th><th>Tipo</th><th class="num">Valor</th></tr></thead><tbody id="soloLibros"></tbody></table></div>
+      </div>
+      <div class="card" style="align-content:start">
+        <h3 style="font-size:1rem">Solo en el extracto <span class="sub" style="font-weight:400;color:var(--muted)">· notas que la empresa no conocía</span></h3>
+        <div class="tbl"><table><thead><tr><th>Partida</th><th class="num">Valor</th><th>Cuenta del ajuste</th></tr></thead><tbody id="soloExt"></tbody></table></div>
+        <div class="row noprint"><button id="btnSugerir" class="mini">Sugerir cuentas (para revisar)</button></div>
+      </div>
+    </div>
+    <datalist id="cuentas">
+      <option value="511595 GMF 4 x 1.000"></option>
+      <option value="530505 Gastos bancarios"></option>
+      <option value="530515 Comisiones"></option>
+      <option value="240810 IVA descontable"></option>
+      <option value="135515 Retención en la fuente a favor"></option>
+      <option value="421005 Intereses"></option>
+      <option value="130505 Clientes nacionales"></option>
+      <option value="415550 Ingresos por servicios"></option>
+      <option value="4295 Diversos"></option>
+      <option value="Error del banco"></option>
+    </datalist>
+  </section>
+
+  <section aria-labelledby="t6">
+    <h2 id="t6"><span class="n">06</span> Conciliación por los dos caminos</h2>
+    <div class="two">
+      <div class="tbl"><table class="conc" id="cExt"></table></div>
+      <div class="tbl"><table class="conc" id="cLib"></table></div>
+    </div>
+    <div id="concMsg"></div>
+  </section>
+
+  <section aria-labelledby="t7">
+    <h2 id="t7"><span class="n">07</span> Asientos de ajuste en libros</h2>
+    <p class="hint">Solo se registran las notas que la empresa no conocía. Los cheques pendientes de cobro y las consignaciones en tránsito no llevan asiento: ya están en libros.</p>
+    <div class="tbl"><table id="tAj"></table></div>
+    <div class="row noprint">
+      <button id="btnCopiar" class="primary">Copiar conciliación y asientos para Excel</button>
+    </div>
+    <p class="hint noprint">Para imprimir: guarden esta página o abran el archivo descargado en el navegador y usen Ctrl + P.</p>
+    <div class="firmas"><div>Elaboró</div><div>Revisó</div><div>Aprobó (contador)</div></div>
+  </section>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+const KEY="conciliacion-activos-i-v1";
+const $=s=>document.querySelector(s);
+const fmt=n=>{const r=Math.round(n);return (r<0?"−":"")+Math.abs(r).toLocaleString("es-CO");};
+const parse=s=>{if(s==null)return 0;s=String(s).trim().replace(/\s|\$/g,"");if(!s)return 0;
+  if(s.includes(",")){s=s.replace(/\./g,"").replace(",",".");}else{s=s.replace(/\./g,"");}
+  const v=parseFloat(s);return isNaN(v)?0:v;};
+const show=n=>n?n.toLocaleString("es-CO"):"";
+let uid=1;const nid=()=>"r"+(uid++)+Math.random().toString(36).slice(2,6);
+
+function caso(tipo,X){
+  if(tipo==="oct") return {
+    banco:"Bancolombia · cuenta corriente",periodo:"Octubre de 2026",libroIni:35000000,extIni:35000000,
+    libro:[
+      {fecha:"2026-10-30",doc:"CONS-0001",det:"Consignación del saldo inicial de caja",deb:1800000,cred:0},
+      {fecha:"2026-10-30",doc:"FV-0107",det:"Transferencia de Diana Molina",deb:238000,cred:0},
+      {fecha:"2026-10-31",doc:"CONS-0002",det:"Consignación después del arqueo",deb:X,cred:0}],
+    ext:[
+      {fecha:"2026-10-29",desc:"Transferencia recibida Colegio San José",deb:0,cred:500000},
+      {fecha:"2026-10-30",desc:"Consignación en efectivo CONS-0001",deb:0,cred:1800000},
+      {fecha:"2026-10-30",desc:"Transferencia recibida Diana Molina",deb:0,cred:238000},
+      {fecha:"2026-10-31",desc:"Cuota de manejo",deb:18000,cred:0},
+      {fecha:"2026-10-31",desc:"IVA cuota de manejo",deb:3420,cred:0}]};
+  if(tipo==="nov") return {
+    banco:"Bancolombia · cuenta corriente",periodo:"Noviembre de 2026",libroIni:37516580+X,extIni:37516580,
+    libro:[
+      {fecha:"2026-10-31",doc:"CONS-0002",det:"Consignación en tránsito de octubre",deb:X,cred:0,prev:true},
+      {fecha:"2026-11-09",doc:"CONS-0003",det:"Consignación FV-0109 Martín Cárdenas",deb:952000,cred:0},
+      {fecha:"2026-11-09",doc:"CH-0004",det:"Papelería Central SAS, FE-2250",deb:0,cred:1428000},
+      {fecha:"2026-11-10",doc:"TR FE-4620",det:"Transferencia a Tecnología Express SAS",deb:0,cred:690000},
+      {fecha:"2026-11-10",doc:"TR FE-8812",det:"Transferencia a Distribuidora La Economía",deb:0,cred:297500},
+      {fecha:"2026-11-10",doc:"FV-0110",det:"Transferencia de Colegio Santa Fe SAS",deb:1080000,cred:0},
+      {fecha:"2026-11-10",doc:"CONS-0004",det:"Consignación FV-0111 Paula Herrera",deb:357000,cred:0},
+      {fecha:"2026-11-11",doc:"CH-0002",det:"Apertura de caja menor",deb:0,cred:1000000},
+      {fecha:"2026-11-12",doc:"CH-0003",det:"Reembolso de caja menor",deb:0,cred:210000},
+      {fecha:"2026-11-30",doc:"CONS-0005",det:"Consignación FV-0113",deb:595000,cred:0}],
+    ext:[
+      {fecha:"2026-11-03",desc:"Consignación en efectivo",deb:0,cred:X},
+      {fecha:"2026-11-09",desc:"Consignación en efectivo",deb:0,cred:952000},
+      {fecha:"2026-11-10",desc:"Consignación en efectivo",deb:0,cred:357000},
+      {fecha:"2026-11-10",desc:"Transferencia enviada Tecnología Express",deb:690000,cred:0},
+      {fecha:"2026-11-10",desc:"Transferencia enviada Distribuidora La Economía",deb:297500,cred:0},
+      {fecha:"2026-11-10",desc:"Transferencia recibida Colegio Santa Fe",deb:0,cred:1080000},
+      {fecha:"2026-11-11",desc:"Cheque pagado No. 0002",deb:1000000,cred:0},
+      {fecha:"2026-11-12",desc:"Cheque pagado No. 0003",deb:210000,cred:0},
+      {fecha:"2026-11-30",desc:"GMF 4 x 1.000",deb:8790,cred:0},
+      {fecha:"2026-11-30",desc:"Cuota de manejo",deb:18000,cred:0},
+      {fecha:"2026-11-30",desc:"IVA cuota de manejo",deb:3420,cred:0},
+      {fecha:"2026-11-30",desc:"Chequera",deb:45000,cred:0},
+      {fecha:"2026-11-30",desc:"IVA chequera",deb:8550,cred:0},
+      {fecha:"2026-11-30",desc:"Intereses",deb:0,cred:12000},
+      {fecha:"2026-11-30",desc:"Retención en la fuente sobre intereses",deb:840,cred:0}]};
+  return {banco:"Bancolombia · cuenta corriente",periodo:"",libroIni:0,extIni:0,
+    libro:[{fecha:"",doc:"",det:"",deb:0,cred:0}],ext:[{fecha:"",desc:"",deb:0,cred:0}]};
+}
+function build(tipo,X){const c=caso(tipo,X);
+  return {empresa:S?S.empresa:"",nit:S?S.nit:"",elaboro:S?S.elaboro:"",banco:c.banco,periodo:c.periodo,libroIni:c.libroIni,extIni:c.extIni,
+    libro:c.libro.map(r=>({id:nid(),ok:false,prev:false,...r})),ext:c.ext.map(r=>({id:nid(),ok:false,cta:"",...r}))};}
+
+let S=null;
+/* Guardado en el servidor: el sistema pone la URL en <body data-api="...">.
+   Sin data-api (archivo suelto), guarda en el navegador como antes. */
+const API=document.body.dataset.api||"";
+const csrf=(document.querySelector('meta[name="csrf-token"]')||{}).content||"";
+if(!API){try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw);}catch(e){}}
+if(!S||!Array.isArray(S.libro))S=build("oct",649100);
+let saveTimer=null,estado=$("#estadoGuardado");
+function marcar(t){if(estado)estado.textContent=t;}
+function save(){
+  if(!API){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}return;}
+  marcar("Guardando…");clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{try{
+    const r=await fetch(API,{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json","X-CSRFToken":csrf,"X-CSRF-Token":csrf},body:JSON.stringify(S)});
+    if(!r.ok)throw new Error(r.status);const j=await r.json().catch(()=>({}));
+    marcar("Guardado en el sistema "+new Date().toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"}));
+  }catch(e){marcar("No se pudo guardar. Revise la conexión; se reintenta con el próximo cambio.");}},700);
+}
+async function cargarServidor(){if(!API)return;marcar("Cargando su trabajo…");
+  try{const r=await fetch(API,{credentials:"same-origin"});if(r.status===403){document.querySelector(".wrap").innerHTML='<div class="alert warn">Este módulo todavía no está activo para usted. El instructor lo activa cuando corresponda.</div>';return false;}
+    const j=await r.json();if(j&&j.datos&&Array.isArray(j.datos.libro))S=j.datos;marcar("Trabajo cargado");}
+  catch(e){marcar("No se pudo cargar del sistema.");}return true;}
+
+/* ---------- datos de la empresa ---------- */
+["empresa","nit","banco","periodo","elaboro"].forEach(k=>{const el=$("#"+k);el.value=S[k]||"";
+  el.addEventListener("input",()=>{S[k]=el.value;save();});});
+
+/* ---------- tablas ---------- */
+const byDate=(a,b)=>(a.fecha||"9999").localeCompare(b.fecha||"9999");
+function moneyInput(row,key,cls){const i=document.createElement("input");i.className="num "+(cls||"");i.inputMode="decimal";
+  i.value=show(row[key]);i.setAttribute("aria-label",key);
+  i.addEventListener("input",()=>{row[key]=parse(i.value);recompute();save();});
+  i.addEventListener("blur",()=>{i.value=show(row[key]);});return i;}
+function textInput(row,key,type,ph){const i=document.createElement("input");i.type=type||"text";i.value=row[key]||"";if(ph)i.placeholder=ph;
+  i.setAttribute("aria-label",key);
+  i.addEventListener("input",()=>{row[key]=i.value;save();if(key==="desc"||key==="det"||key==="doc")recompute();});
+  if(type==="date")i.addEventListener("change",()=>{renderTables();recompute();});return i;}
+function td(child,cls){const t=document.createElement("td");if(cls)t.className=cls;if(child!=null){if(typeof child==="string")t.textContent=child;else t.appendChild(child);}return t;}
+function okBox(row){const c=document.createElement("input");c.type="checkbox";c.className="ok";c.checked=!!row.ok;c.title="Punteo";c.setAttribute("aria-label","Punteado");
+  c.addEventListener("change",()=>{row.ok=c.checked;c.closest("tr").classList.toggle("checked",c.checked);recompute();save();});return c;}
+function delBtn(list,row){const b=document.createElement("button");b.className="mini danger";b.textContent="×";b.title="Borrar renglón";b.setAttribute("aria-label","Borrar renglón");
+  b.addEventListener("click",()=>{const i=list.indexOf(row);if(i>-1)list.splice(i,1);renderTables();recompute();save();});return b;}
+
+function renderTables(){
+  S.libro.sort(byDate);S.ext.sort(byDate);
+  // libro
+  const lb=$("#tLibro tbody");lb.innerHTML="";
+  const ini=document.createElement("tr");ini.className="ini";
+  ini.append(td(""),td(""),td("Saldo inicial"),td(""),td(""));
+  const iniIn=moneyInput(S,"libroIni");const tIni=td(iniIn,"c-val");ini.append(tIni,td(""),td("","noprint"));lb.appendChild(ini);
+  S.libro.forEach(r=>{const tr=document.createElement("tr");tr.dataset.id=r.id;if(r.prev)tr.classList.add("prev");if(r.ok)tr.classList.add("checked");
+    const det=document.createElement("div");det.style.display="flex";det.style.gap="6px";det.style.alignItems="center";
+    det.appendChild(textInput(r,"det","text","Detalle"));if(r.prev){const t=document.createElement("span");t.className="tag";t.textContent="mes anterior";det.appendChild(t);}
+    tr.append(td(textInput(r,"fecha","date"),"c-fecha"),td(textInput(r,"doc","text","Doc."),"c-doc"),td(det),
+      td(moneyInput(r,"deb","in"),"c-val"),td(moneyInput(r,"cred","out"),"c-val"),td("","saldo"),td(okBox(r),"c-ok"),td(delBtn(S.libro,r),"c-x noprint"));
+    lb.appendChild(tr);});
+  // extracto
+  const eb=$("#tExt tbody");eb.innerHTML="";
+  const ei=document.createElement("tr");ei.className="ini";
+  ei.append(td(""),td("Saldo inicial"),td(""),td(""));ei.append(td(moneyInput(S,"extIni"),"c-val"),td(""),td("","noprint"));eb.appendChild(ei);
+  S.ext.forEach(r=>{const tr=document.createElement("tr");tr.dataset.id=r.id;if(r.ok)tr.classList.add("checked");
+    tr.append(td(textInput(r,"fecha","date"),"c-fecha"),td(textInput(r,"desc","text","Descripción")),
+      td(moneyInput(r,"deb","out"),"c-val"),td(moneyInput(r,"cred","in"),"c-val"),td("","saldo"),td(okBox(r),"c-ok"),td(delBtn(S.ext,r),"c-x noprint"));
+    eb.appendChild(tr);});
+}
+
+/* ---------- cálculos ---------- */
+function calc(){
+  let sl=+S.libroIni||0,se=+S.extIni||0;const sal={};
+  let lD=0,lC=0,eD=0,eC=0,pl={d:0,c:0},pe={d:0,c:0};
+  S.libro.forEach(r=>{if(!r.prev){sl+=(r.deb||0)-(r.cred||0);lD+=r.deb||0;lC+=r.cred||0;}sal[r.id]=r.prev?null:sl;
+    if(r.ok){pl.d+=r.deb||0;pl.c+=r.cred||0;}});
+  S.ext.forEach(r=>{se+=(r.cred||0)-(r.deb||0);eD+=r.deb||0;eC+=r.cred||0;sal[r.id]=se;if(r.ok){pe.d+=r.deb||0;pe.c+=r.cred||0;}});
+  const transito=S.libro.filter(r=>!r.ok&&(r.deb||0)>0);
+  const pendientes=S.libro.filter(r=>!r.ok&&(r.cred||0)>0);
+  const extNo=S.ext.filter(r=>!r.ok&&((r.deb||0)>0||(r.cred||0)>0));
+  const isErr=r=>/error/i.test(r.cta||"");
+  const errBanco=extNo.filter(isErr),notas=extNo.filter(r=>!isErr(r));
+  const sum=(a,k)=>a.reduce((s,r)=>s+(r[k]||0),0);
+  const ajExt=se+sum(transito,"deb")-sum(pendientes,"cred")+sum(errBanco,"deb")-sum(errBanco,"cred");
+  const ajLib=sl+sum(notas,"cred")-sum(notas,"deb");
+  return {sl,se,sal,lD,lC,eD,eC,pl,pe,transito,pendientes,errBanco,notas,ajExt,ajLib};
+}
+
+function line(c1,c2,cls){return `<tr${cls?` class="${cls}"`:""}><td>${c1}</td><td class="num">${c2}</td></tr>`;}
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fdate=f=>{if(!f)return"";const[y,m,d]=f.split("-");return `${d}/${m}`;};
+const lbl=(r,k)=>`${esc(fdate(r.fecha))} ${esc(r.doc||"")} <span class="sub">${esc(r[k]||"")}</span>`;
+const tipoLib=r=>(r.deb||0)>0?"Consignación en tránsito":(/^ch|cheque/i.test(r.doc||"")||/cheque/i.test(r.det||"")?"Cheque pendiente de cobro":"Pago aún no debitado");
+
+let last=null;
+function recompute(){
+  const c=calc();last=c;
+  // saldos por fila
+  document.querySelectorAll("#tLibro tbody tr[data-id], #tExt tbody tr[data-id]").forEach(tr=>{const v=c.sal[tr.dataset.id];
+    tr.querySelector("td.saldo").textContent=v==null?"—":fmt(v);});
+  $("#tLibro tfoot").innerHTML=`<tr><td class="lbl" colspan="3">Totales y saldo en libros</td><td>${fmt(c.lD)}</td><td>${fmt(c.lC)}</td><td>${fmt(c.sl)}</td><td></td><td class="noprint"></td></tr>`;
+  $("#tExt tfoot").innerHTML=`<tr><td class="lbl" colspan="2">Totales y saldo según extracto</td><td>${fmt(c.eD)}</td><td>${fmt(c.eC)}</td><td>${fmt(c.se)}</td><td></td><td class="noprint"></td></tr>`;
+  // punteo
+  const nL=S.libro.filter(r=>r.ok).length,nE=S.ext.filter(r=>r.ok).length;
+  $("#punteoStats").innerHTML=
+    `<div class="stat"><span class="k">Entradas punteadas: libro (débito) / extracto (crédito)</span><span class="v">${fmt(c.pl.d)} / ${fmt(c.pe.c)}</span></div>`+
+    `<div class="stat"><span class="k">Salidas punteadas: libro (crédito) / extracto (débito)</span><span class="v">${fmt(c.pl.c)} / ${fmt(c.pe.d)}</span></div>`+
+    `<div class="stat"><span class="k">Renglones marcados</span><span class="v">${nL} en libro · ${nE} en extracto</span></div>`;
+  const pOk=Math.round(c.pl.d)===Math.round(c.pe.c)&&Math.round(c.pl.c)===Math.round(c.pe.d);
+  $("#punteoMsg").innerHTML=pOk?(nL+nE?`<div class="alert good">Lo punteado en el libro y en el extracto suma lo mismo.</div>`:"")
+    :`<div class="alert warn">Lo punteado no coincide entre el libro y el extracto. Revisen que cada ✓ del libro tenga su pareja en el extracto por el mismo valor.</div>`;
+  // partidas solo libros
+  const sl=[...c.transito,...c.pendientes];
+  $("#soloLibros").innerHTML=sl.length?sl.map(r=>`<tr><td>${lbl(r,"det")}</td><td>${tipoLib(r)}${r.prev?' <span class="tag">mes anterior</span>':""}</td><td class="num ${(r.deb||0)>0?"in":"out"}">${fmt((r.deb||0)||(r.cred||0))}</td></tr>`).join("")
+    :`<tr><td colspan="3" class="sub">No hay partidas solo en libros.</td></tr>`;
+  // partidas solo extracto (con input de cuenta)
+  const box=$("#soloExt");const focused=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.cta:null;
+  const extNo=[...c.notas,...c.errBanco].sort(byDate);
+  if(box.dataset.sig!==extNo.map(r=>r.id).join()){
+    box.innerHTML="";box.dataset.sig=extNo.map(r=>r.id).join();
+    if(!extNo.length)box.innerHTML=`<tr><td colspan="3" class="sub">No hay partidas solo en el extracto.</td></tr>`;
+    extNo.forEach(r=>{const tr=document.createElement("tr");
+      const a=document.createElement("td");a.innerHTML=`${esc(fdate(r.fecha))} ${esc(r.desc)} <span class="sub">${(r.deb||0)>0?"nota débito":"nota crédito"}</span>`;
+      const b=document.createElement("td");b.className="num "+((r.deb||0)>0?"out":"in");b.textContent=fmt((r.deb||0)||(r.cred||0));
+      const i=document.createElement("input");i.setAttribute("list","cuentas");i.className="cta-in";i.placeholder="Código y cuenta";i.value=r.cta||"";i.dataset.cta=r.id;i.setAttribute("aria-label","Cuenta del ajuste");
+      i.addEventListener("input",()=>{r.cta=i.value;save();recomputeLater();});
+      tr.append(a,b,td(i));box.appendChild(tr);});
+  }
+  // conciliación
+  let h=`<thead><tr><th>Desde el extracto</th><th class="num">Valor</th></tr></thead><tbody>`+line("Saldo según extracto",fmt(c.se));
+  c.transito.forEach(r=>h+=line(`+ Consignación en tránsito <span class="sub">${esc(r.doc)} ${esc(fdate(r.fecha))}</span>`,fmt(r.deb)));
+  c.pendientes.forEach(r=>h+=line(`− ${tipoLib(r)} <span class="sub">${esc(r.doc)} ${esc(fdate(r.fecha))}</span>`,fmt(-r.cred)));
+  c.errBanco.forEach(r=>h+=line(`${(r.deb||0)>0?"+":"−"} Error del banco <span class="sub">${esc(r.desc)}</span>`,fmt((r.deb||0)-(r.cred||0))));
+  h+=line("Saldo ajustado",fmt(c.ajExt),"total")+"</tbody>";$("#cExt").innerHTML=h;
+  h=`<thead><tr><th>Desde libros</th><th class="num">Valor</th></tr></thead><tbody>`+line("Saldo en libros",fmt(c.sl));
+  c.notas.forEach(r=>h+=line(`${(r.cred||0)>0?"+ Nota crédito":"− Nota débito"} <span class="sub">${esc(r.desc)}</span>`,fmt((r.cred||0)-(r.deb||0))));
+  h+=line("Saldo ajustado",fmt(c.ajLib),"total")+"</tbody>";$("#cLib").innerHTML=h;
+  const d=Math.round(c.ajExt-c.ajLib);
+  $("#concMsg").innerHTML=d===0?`<div class="alert good">La conciliación cuadra: los dos caminos llegan a ${fmt(c.ajLib)}. Ese es el saldo real de la cuenta.</div>`
+    :`<div class="alert bad">Hay una diferencia de ${fmt(Math.abs(d))} entre los dos caminos. Revisen el punteo, los valores copiados del extracto y los saldos iniciales.</div>`;
+  // asientos
+  const rows=[];let d111=0,c111=0,falta=0;
+  c.notas.forEach(r=>{const cta=(r.cta||"").trim();if(!cta)falta++;const name=cta||"(falta la cuenta)";
+    if((r.deb||0)>0){rows.push([name,r.desc,r.deb,0]);c111+=r.deb;}
+    if((r.cred||0)>0){rows.push([name,r.desc,0,r.cred]);d111+=r.cred;}});
+  let a=`<thead><tr><th>Cuenta</th><th>Concepto</th><th class="num c-val">Débito</th><th class="num c-val">Crédito</th></tr></thead><tbody>`;
+  if(!rows.length)a+=`<tr><td colspan="4" class="sub">No hay ajustes: todas las partidas del extracto ya estaban en libros.</td></tr>`;
+  else{
+    if(d111)a+=`<tr><td>111005 Bancos</td><td>Notas crédito del extracto</td><td class="num">${fmt(d111)}</td><td></td></tr>`;
+    rows.forEach(x=>a+=`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="num">${x[2]?fmt(x[2]):""}</td><td class="num">${x[3]?fmt(x[3]):""}</td></tr>`);
+    if(c111)a+=`<tr><td>111005 Bancos</td><td>Notas débito del extracto</td><td></td><td class="num">${fmt(c111)}</td></tr>`;
+    const T=d111+rows.reduce((s,x)=>s+x[2],0);
+    a+=`<tr class="total"><td colspan="2"><b>Sumas iguales</b></td><td class="num"><b>${fmt(T)}</b></td><td class="num"><b>${fmt(T)}</b></td></tr>`;
+    a+=`<tr><td colspan="2" class="sub">Saldo de 111005 después de los ajustes</td><td colspan="2" class="num">${fmt(c.sl+d111-c111)}</td></tr>`;
+  }
+  a+="</tbody>";$("#tAj").innerHTML=a;
+  if(falta)$("#tAj").insertAdjacentHTML("beforeend",`<tfoot><tr><td colspan="4" class="lbl" style="color:var(--warn)">Faltan ${falta} cuenta${falta>1?"s":""} por escribir en el paso 05.</td></tr></tfoot>`);
+}
+let tmr=null;function recomputeLater(){clearTimeout(tmr);tmr=setTimeout(recompute,250);}
+
+/* ---------- acciones ---------- */
+$("#addLibro").onclick=()=>{S.libro.push({id:nid(),fecha:"",doc:"",det:"",deb:0,cred:0,ok:false,prev:false});renderTables();recompute();save();focusLast("#tLibro");};
+$("#addPrev").onclick=()=>{S.libro.push({id:nid(),fecha:"",doc:"",det:"Pendiente de la conciliación anterior",deb:0,cred:0,ok:false,prev:true});renderTables();recompute();save();};
+$("#addExt").onclick=()=>{S.ext.push({id:nid(),fecha:"",desc:"",deb:0,cred:0,ok:false,cta:""});renderTables();recompute();save();focusLast("#tExt");};
+function focusLast(t){const rows=document.querySelectorAll(t+" tbody tr");const r=rows[rows.length-1];if(r){const i=r.querySelector("input");if(i)i.focus();}}
+$("#btnAuto").onclick=()=>{
+  S.libro.forEach(r=>r.ok=false);S.ext.forEach(r=>r.ok=false);
+  const usados=new Set();
+  S.libro.forEach(l=>{const entra=(l.deb||0)>0,v=entra?l.deb:(l.cred||0);if(!v)return;
+    const m=S.ext.find(e=>!usados.has(e.id)&&Math.round(entra?e.cred:e.deb)===Math.round(v)&&(entra?!(e.deb>0):!(e.cred>0)));
+    if(m){usados.add(m.id);l.ok=true;m.ok=true;}});
+  renderTables();recompute();save();toast(`Punteados ${usados.size} pares por valor. Revisen que cada pareja sea el mismo hecho.`);};
+$("#btnLimpiar").onclick=()=>{S.libro.forEach(r=>r.ok=false);S.ext.forEach(r=>r.ok=false);renderTables();recompute();save();};
+const sug=[[/gmf|4 ?x ?1/i,"511595 GMF 4 x 1.000"],[/iva/i,"240810 IVA descontable"],[/cuota|manejo|comisi/i,"530515 Comisiones"],[/chequera|gasto/i,"530505 Gastos bancarios"],
+  [/retenci/i,"135515 Retención en la fuente a favor"],[/inter[eé]s/i,"421005 Intereses"],[/transfer|consign|abono/i,"130505 Clientes nacionales"]];
+$("#btnSugerir").onclick=()=>{let n=0;(last?last.notas:[]).forEach(r=>{if((r.cta||"").trim())return;const s=sug.find(x=>x[0].test(r.desc||""));if(s){r.cta=s[1];n++;}});
+  $("#soloExt").dataset.sig="";recompute();save();toast(n?`Se sugirieron ${n} cuentas. Revisen cada una con el soporte.`:"No hay cuentas vacías para sugerir.");};
+$("#btnCargar").onclick=()=>{$("#confirmBox").hidden=false;};
+$("#btnNo").onclick=()=>{$("#confirmBox").hidden=true;};
+$("#btnSi").onclick=()=>{S=build($("#caso").value,parse($("#valX").value));
+  ["empresa","nit","banco","periodo","elaboro"].forEach(k=>$("#"+k).value=S[k]||"");
+  $("#confirmBox").hidden=true;$("#soloExt").dataset.sig="";renderTables();recompute();save();toast("Caso cargado.");};
+$("#btnCopiar").onclick=async()=>{const c=last||calc();const T=[];const n=v=>Math.round(v);
+  T.push(["Conciliación bancaria",S.empresa||"",S.nit||""],["Banco",S.banco||"","Periodo",S.periodo||""],[]);
+  T.push(["Desde el extracto","Valor"],["Saldo según extracto",n(c.se)]);
+  c.transito.forEach(r=>T.push(["+ Consignación en tránsito "+(r.doc||""),n(r.deb)]));
+  c.pendientes.forEach(r=>T.push(["− "+tipoLib(r)+" "+(r.doc||""),-n(r.cred)]));
+  c.errBanco.forEach(r=>T.push(["Error del banco "+(r.desc||""),n((r.deb||0)-(r.cred||0))]));
+  T.push(["Saldo ajustado",n(c.ajExt)],[],["Desde libros","Valor"],["Saldo en libros",n(c.sl)]);
+  c.notas.forEach(r=>T.push([((r.cred||0)>0?"+ Nota crédito ":"− Nota débito ")+(r.desc||""),n((r.cred||0)-(r.deb||0))]));
+  T.push(["Saldo ajustado",n(c.ajLib)],[],["Asientos de ajuste"],["Cuenta","Concepto","Débito","Crédito"]);
+  document.querySelectorAll("#tAj tbody tr").forEach(tr=>{const t=[...tr.cells].map(x=>x.textContent.replace(/\./g,"").replace("−","-"));if(t.length===4)T.push(t);});
+  const txt=T.map(r=>r.join("\t")).join("\n");
+  try{await navigator.clipboard.writeText(txt);toast("Copiado. En Excel, péguelo en la celda A1.");}
+  catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy");}catch(_){}
+    ta.remove();toast(ok?"Copiado. En Excel, péguelo en la celda A1.":"No se pudo copiar en este navegador.");}};
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,3200);}
+
+(async()=>{const ok=await cargarServidor();if(ok===false)return;
+  ["empresa","nit","banco","periodo","elaboro"].forEach(k=>$("#"+k).value=S[k]||"");
+  renderTables();recompute();})();
+})();
+</script>
+</body></html>
