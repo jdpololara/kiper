@@ -2,8 +2,11 @@
   "name": "kiper",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "Kiper: portal de talleres contables (Costos II, Activos I y II) en Next.js + Supabase",
-  "engines": { "node": ">=20.9.0" },
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

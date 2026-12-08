@@ -7,6 +7,8 @@ pg.types.setTypeParser(20, (v) => Number(v));
 pg.types.setTypeParser(1700, (v) => parseFloat(v));
 
 export type Param = string | number | boolean | null | undefined | Date | Array<string | number>;
+// Las filas vienen de SQL escrito a mano: el tipo exacto lo da cada consulta con db.get<T>().
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Row = Record<string, any>;
 
 let pool: pg.Pool | null = null;
