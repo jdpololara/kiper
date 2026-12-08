@@ -1,0 +1,90 @@
+{
+ "id": "af_compra_dep_nov26",
+ "titulo": "Taller: compra y depreciación de activos fijos (PPE-001 a PPE-005)",
+ "hasta": "2026-12-31",
+ "orden": 0,
+ "fuente": "Guía AA-13 Taller compra y depreciación",
+ "activos_fijos": true,
+ "puntos": {
+  "aPPE-001": {
+   "etiqueta": "PPE-001 Computadores portátiles: costo del activo",
+   "valor": 11900000.0,
+   "cant": null
+  },
+  "mPPE-001|2026-11": {
+   "etiqueta": "PPE-001 Computadores portátiles: depreciación de noviembre",
+   "valor": 190000.0,
+   "cant": null
+  },
+  "mPPE-001|2026-12": {
+   "etiqueta": "PPE-001 Computadores portátiles: depreciación de diciembre",
+   "valor": 190000.0,
+   "cant": null
+  },
+  "aPPE-002": {
+   "etiqueta": "PPE-002 Servidor con UPS: costo del activo",
+   "valor": 17850000.0,
+   "cant": null
+  },
+  "mPPE-002|2026-11": {
+   "etiqueta": "PPE-002 Servidor con UPS: depreciación de noviembre",
+   "valor": 595000.0,
+   "cant": null
+  },
+  "mPPE-002|2026-12": {
+   "etiqueta": "PPE-002 Servidor con UPS: depreciación de diciembre",
+   "valor": 595000.0,
+   "cant": null
+  },
+  "aPPE-003": {
+   "etiqueta": "PPE-003 Estaciones de trabajo: costo del activo",
+   "valor": 17064600.0,
+   "cant": null
+  },
+  "mPPE-003|2026-11": {
+   "etiqueta": "PPE-003 Estaciones de trabajo: depreciación de noviembre",
+   "valor": 416667.0,
+   "cant": null
+  },
+  "mPPE-003|2026-12": {
+   "etiqueta": "PPE-003 Estaciones de trabajo: depreciación de diciembre",
+   "valor": 416667.0,
+   "cant": null
+  },
+  "aPPE-004": {
+   "etiqueta": "PPE-004 Camioneta KLM-482: costo del activo",
+   "valor": 85000000.0,
+   "cant": null
+  },
+  "mPPE-004|2026-11": {
+   "etiqueta": "PPE-004 Camioneta KLM-482: depreciación de noviembre",
+   "valor": 720000.0,
+   "cant": null
+  },
+  "mPPE-004|2026-12": {
+   "etiqueta": "PPE-004 Camioneta KLM-482: depreciación de diciembre",
+   "valor": 930000.0,
+   "cant": null
+  },
+  "aPPE-005": {
+   "etiqueta": "PPE-005 Planta eléctrica 20 kVA: costo del activo",
+   "valor": 24000000.0,
+   "cant": null
+  },
+  "mPPE-005|2026-11": {
+   "etiqueta": "PPE-005 Planta eléctrica 20 kVA: depreciación de noviembre",
+   "valor": 1000000.0,
+   "cant": null
+  },
+  "mPPE-005|2026-12": {
+   "etiqueta": "PPE-005 Planta eléctrica 20 kVA: depreciación de diciembre",
+   "valor": 1000000.0,
+   "cant": null
+  },
+  "pPPE-003": {
+   "etiqueta": "Pago de la factura FE-3307 (Muebles y Diseños del Caribe)",
+   "valor": 16714600,
+   "cant": null
+  }
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "id": "termo_nov28",
+ "titulo": "Práctica kárdex: Termo de acero KX01 (promedio ponderado)",
+ "hasta": "2026-12-31",
+ "orden": 0,
+ "fuente": "Enunciado práctica kárdex KX01",
+ "puntos": {
+  "kKX01": {
+   "etiqueta": "Kárdex KX01 Termo de acero 500 ml",
+   "valor": 661425,
+   "cant": 30
+  }
+ }
+}

@@ -1,0 +1,371 @@
+<!doctype html><html lang="es"><head><meta name="csrf-token" content="{{ csrf_token }}"><title>Taller de conciliación bancaria</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: una sola columna de pasos numerados (el orden de la conciliación), tablas tipo libro con su propio scroll */
+:root{
+  --bg:#f6f8f4; --surface:#ffffff; --sunk:#eef2ea; --line:#d5ddd0; --fg:#1b2419; --muted:#5b6858;
+  --accent:#2f7d0a; --accent-ink:#ffffff; --accent-soft:#e3f1d8;
+  --in:#1d6b3a; --out:#a3361f; --warn:#8a5a00; --warn-soft:#fdf1d6; --ok-soft:#e3f1d8; --bad-soft:#fbe3dc;
+  --f-display:"Archivo","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141a13; --surface:#1c241b; --sunk:#232d21; --line:#344131; --fg:#e7eee4; --muted:#9caa98;
+  --accent:#7ccf4a; --accent-ink:#0f170d; --accent-soft:#25371c;
+  --in:#7fd39a; --out:#f0907a; --warn:#f0c060; --warn-soft:#3a2f14; --ok-soft:#22361b; --bad-soft:#3c211b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a13; --surface:#1c241b; --sunk:#232d21; --line:#344131; --fg:#e7eee4; --muted:#9caa98;
+  --accent:#7ccf4a; --accent-ink:#0f170d; --accent-soft:#25371c;
+  --in:#7fd39a; --out:#f0907a; --warn:#f0c060; --warn-soft:#3a2f14; --ok-soft:#22361b; --bad-soft:#3c211b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.3rem;font-weight:700;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-num);font-size:.9rem;color:var(--accent);font-weight:600}
+p{margin:0}
+.lead{color:var(--muted);max-width:68ch}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+header{display:grid;gap:10px}
+section{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:14px}
+.hint{font-size:.92rem;color:var(--muted);max-width:75ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label.f{display:grid;gap:4px;font-size:.82rem;color:var(--muted);font-weight:600;min-width:0;flex:1 1 180px}
+input,select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:right}
+button{font:inherit;font-weight:600;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;cursor:pointer}
+button:hover{background:var(--sunk)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.primary:hover{filter:brightness(1.08)}
+button.danger{color:var(--out)}
+button.mini{padding:3px 8px;font-size:.85rem}
+.loader{background:var(--accent-soft);border-color:transparent}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.92rem}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th{font-family:var(--f-display);font-weight:700;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px;background:var(--sunk);border-bottom:1px solid var(--line);white-space:nowrap}
+th.num{text-align:right}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+td input{border-color:transparent;background:transparent;padding:5px 6px}
+td input:hover{border-color:var(--line)}
+td input:focus{border-color:var(--accent);background:var(--surface)}
+td.saldo{font-family:var(--f-num);text-align:right;white-space:nowrap;padding-right:10px;font-variant-numeric:tabular-nums}
+.c-fecha{width:150px}.c-doc{width:120px}.c-val{width:140px}.c-ok{width:52px;text-align:center}.c-x{width:40px}
+tr.ini td{background:var(--sunk);font-weight:600}
+tr.prev td{background:var(--warn-soft)}
+tr.checked td.c-ok{background:var(--ok-soft)}
+tfoot td{font-weight:700;background:var(--sunk);font-family:var(--f-num);text-align:right}
+tfoot td.lbl{font-family:var(--f-body);text-align:left}
+.ok{appearance:none;width:24px;height:24px;border:2px solid var(--line);border-radius:5px;display:inline-grid;place-content:center;cursor:pointer;margin:0;padding:0;background:var(--surface)}
+.ok:checked{border-color:var(--accent);background:var(--accent)}
+.ok:checked::after{content:"✓";color:var(--accent-ink);font-weight:800;font-size:16px;line-height:1}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:99px;background:var(--warn-soft);color:var(--warn);white-space:nowrap}
+.in{color:var(--in)}.out{color:var(--out)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);display:grid;gap:2px}
+.stat .k{font-size:.8rem;color:var(--muted);font-weight:600}
+.stat .v{font-family:var(--f-num);font-size:1.15rem;font-weight:600}
+.alert{border-radius:8px;padding:10px 14px;font-weight:600}
+.alert.good{background:var(--ok-soft);color:var(--in)}
+.alert.bad{background:var(--bad-soft);color:var(--out)}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two>*{min-width:0}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.conc td{padding:7px 10px}
+.conc td.num{white-space:nowrap}
+.conc tr.total td{font-weight:700;border-top:2px solid var(--fg);background:var(--sunk)}
+.conc .sub{color:var(--muted);font-size:.85rem}
+.cta-in{min-width:220px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem;color:var(--muted)}
+.legend b{color:var(--fg)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:20}
+.firmas{display:none}
+@media print{
+  body{background:#fff;color:#000;font-size:12px}
+  .noprint,button,.loader{display:none!important}
+  .card,.tbl{border-color:#999}
+  td input{border:none;padding:0}
+  .wrap{gap:14px;padding:0}
+  section{break-inside:avoid}
+  .firmas{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:40px}
+  .firmas div{border-top:1px solid #000;padding-top:4px;font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body data-api="{{ api_url }}">
+<style>
+.stepper{display:flex;flex-wrap:wrap;gap:6px}
+.stepper button{padding:4px 10px;font-size:.82rem;font-family:var(--f-num)}
+.stepper button.hecho{background:var(--ok-soft);border-color:transparent;color:var(--in)}
+.stepper button.actual{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stepper button:disabled{opacity:.45;cursor:not-allowed}
+.mes{font-family:var(--f-display);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);align-self:center;margin-right:4px}
+td.mal input,td.mal select,tr.mal td{background:var(--bad-soft)!important}
+td.bien input,td.bien select{background:var(--ok-soft)!important}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.doc{background:var(--surface);border:1px dashed var(--line);border-radius:8px;padding:12px}
+textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%;min-height:80px}
+.xbox{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.xbox label{max-width:320px}
+td.n{font-family:var(--f-num);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+
+<div class="wrap">
+  <header>
+    <a class="noprint" href="{{ url_inicio }}" style="color:var(--muted);font-size:.9rem">← Volver a Activos I</a>
+    <span class="eyebrow">Activos I · Cuenta 111005 Bancolombia</span>
+    <h1>Taller: del libro auxiliar a la conciliación bancaria</h1>
+    <p class="lead">Sigan los pasos en orden con su empresa. En cada paso escriban la respuesta y opriman «Revisar». Cuando el paso esté bien, se abre el siguiente. Su avance se guarda solo y el instructor lo ve.</p>
+    <p class="hint" id="estadoGuardado" aria-live="polite"></p>
+  </header>
+
+  <section class="card" id="cajaX">
+    <div class="xbox">
+      <label class="f" for="valX">Su consignación CONS-0002 (lo que consignaron después del arqueo de octubre)
+        <input id="valX" class="num" inputmode="numeric" placeholder="Ej. 649.100">
+      </label>
+      <button id="btnX" class="primary">Empezar con este valor</button>
+      <span class="hint" id="xInfo"></span>
+    </div>
+    <p class="hint">En todo el taller, donde diga X, se usa este valor. Una vez empiecen ya no se puede cambiar; si se equivocaron, pídanle al instructor que lo reinicie.</p>
+  </section>
+
+  <nav class="stepper" id="stepper" aria-label="Pasos del taller"></nav>
+  <section id="paso" aria-live="polite"></section>
+  <div class="acciones noprint" id="acciones" hidden>
+    <button id="btnRevisar" class="primary">Revisar</button>
+    <button id="btnSig" hidden>Siguiente paso →</button>
+    <span id="fb"></span>
+  </div>
+  <p class="hint">¿Quieren practicar con datos libres? Usen la <a href="{{ url_libre }}">página de conciliación</a>.</p>
+</div>
+<datalist id="cuentas">
+  <option value="111005 Bancolombia"></option><option value="130505 Clientes nacionales"></option>
+  <option value="135515 Retención en la fuente a favor"></option><option value="240810 IVA descontable"></option>
+  <option value="421005 Intereses"></option><option value="511595 GMF 4 x 1.000"></option>
+  <option value="530505 Gastos bancarios"></option><option value="530515 Comisiones"></option>
+</datalist>
+<div id="toast" class="toast" hidden></div>
+
+{% raw %}
+<script>
+(function(){
+const API=document.body.dataset.api||"";
+const csrf=(document.querySelector('meta[name="csrf-token"]')||{}).content||"";
+const $=s=>document.querySelector(s);
+const fmt=n=>{const r=Math.round(n);return (r<0?"−":"")+Math.abs(r).toLocaleString("es-CO");};
+const parse=s=>{if(s==null)return NaN;s=String(s).trim().replace(/\s|\$/g,"").replace("−","-");if(!s)return NaN;
+  if(s.includes(",")){s=s.replace(/\./g,"").replace(",",".");}else{s=s.replace(/\./g,"");}return parseFloat(s);};
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const igual=(a,b)=>!isNaN(a)&&Math.round(a)===Math.round(b);
+const cod=s=>((String(s||"").match(/\d{4,6}/)||[""])[0]);
+
+/* ---------------- datos del caso ---------------- */
+function caso(X){
+ const oct={nombre:"Octubre",ini:35000000,extIni:35000000,
+  hechos:[
+   {id:"o1",f:"30 oct",doc:"CONS-0001",t:"Consignación del saldo de caja; queda una base de 200.000",v:1800000,s:"entra"},
+   {id:"o2",f:"30 oct",doc:"FV-0103",t:"Venta de contado a Andrés Rojas, pagada en efectivo",v:119000},
+   {id:"o3",f:"30 oct",doc:"RC-0001",t:"Abono en efectivo del Colegio San José a la FV-0081",v:85000},
+   {id:"o4",f:"30 oct",doc:"FV-0107",t:"Venta de contado a Diana Molina, pagada por transferencia a Bancolombia",v:238000,s:"entra"},
+   {id:"o5",f:"30 oct",doc:"RC-0002",t:"Anticipo en efectivo de la Fundación Educar",v:100000},
+   {id:"o6",f:"30 oct",doc:"FV-0108",t:"Venta de contado a Valentina Ruiz, pagada en efectivo",v:59500},
+   {id:"o7",f:"31 oct",doc:"CONS-0002",t:"Consignación del recaudo después del arqueo (su valor X)",v:X,s:"entra"}],
+  prev:[],
+  ext:[{id:"e1",f:"29 oct",t:"Transferencia recibida Colegio San José",d:0,c:500000},
+   {id:"e2",f:"30 oct",t:"Consignación en efectivo",d:0,c:1800000},
+   {id:"e3",f:"30 oct",t:"Transferencia recibida Diana Molina",d:0,c:238000},
+   {id:"e4",f:"31 oct",t:"Cuota de manejo",d:18000,c:0},
+   {id:"e5",f:"31 oct",t:"IVA cuota de manejo",d:3420,c:0}],
+  pares:{o1:"e2",o4:"e3"},
+  partidas:{o7:["Consignación en tránsito","No"],e1:["Nota crédito","Sí"],e4:["Nota débito","Sí"],e5:["Nota débito","Sí"]},
+  ajuste:{"111005":478580,"130505":-500000,"530515":18000,"240810":3420},
+  pista:"La transferencia del Colegio San José abona la FV-0081, que estaba en cartera (130505)."};
+ const nov={nombre:"Noviembre",ini:37516580+X,extIni:37516580,
+  hechos:[
+   {id:"n1",f:"9 nov",doc:"FV-0109",t:"Venta de contado en efectivo a Martín Cárdenas",v:952000},
+   {id:"n2",f:"9 nov",doc:"CONS-0003",t:"Consignación de la venta FV-0109",v:952000,s:"entra"},
+   {id:"n3",f:"9 nov",doc:"CH-0004",t:"Compra FE-2250 a Papelería Central SAS pagada con el cheque 0004",v:1428000,s:"sale"},
+   {id:"n4",f:"10 nov",doc:"FE-4620",t:"Mantenimiento de equipos a Tecnología Express, pagado por transferencia (neto de retención)",v:690000,s:"sale"},
+   {id:"n5",f:"10 nov",doc:"FE-8812",t:"Aseo y cafetería a Distribuidora La Economía, pagado por transferencia",v:297500,s:"sale"},
+   {id:"n6",f:"10 nov",doc:"FV-0110",t:"Asesoría al Colegio Santa Fe SAS, cobrada por transferencia (neto de retención)",v:1080000,s:"entra"},
+   {id:"n7",f:"10 nov",doc:"FV-0111",t:"Venta de contado en efectivo a Paula Herrera",v:357000},
+   {id:"n8",f:"10 nov",doc:"CONS-0004",t:"Consignación de la venta FV-0111",v:357000,s:"entra"},
+   {id:"n9",f:"11 nov",doc:"CH-0002",t:"Apertura de la caja menor con el cheque 0002",v:1000000,s:"sale"},
+   {id:"n10",f:"12 nov",doc:"CH-0003",t:"Reembolso de la caja menor con el cheque 0003",v:210000,s:"sale"},
+   {id:"n11",f:"27 nov",doc:"FV-0112",t:"Venta a crédito a la Fundación Educar, cruzando el anticipo",v:1190000},
+   {id:"n12",f:"30 nov",doc:"CONS-0005",t:"Venta FV-0113 de contado, consignada el mismo día por la tarde",v:595000,s:"entra"}],
+  prev:[{id:"p1",f:"31 oct",doc:"CONS-0002",t:"Pendiente de octubre: consignación en tránsito",v:X,s:"entra"}],
+  ext:[{id:"x1",f:"3 nov",t:"Consignación en efectivo",d:0,c:X},{id:"x2",f:"9 nov",t:"Consignación en efectivo",d:0,c:952000},
+   {id:"x3",f:"10 nov",t:"Consignación en efectivo",d:0,c:357000},{id:"x4",f:"10 nov",t:"Transferencia enviada Tecnología Express",d:690000,c:0},
+   {id:"x5",f:"10 nov",t:"Transferencia enviada Distribuidora La Economía",d:297500,c:0},{id:"x6",f:"10 nov",t:"Transferencia recibida Colegio Santa Fe",d:0,c:1080000},
+   {id:"x7",f:"11 nov",t:"Cheque pagado No. 0002",d:1000000,c:0},{id:"x8",f:"12 nov",t:"Cheque pagado No. 0003",d:210000,c:0},
+   {id:"x9",f:"30 nov",t:"GMF 4 x 1.000",d:8790,c:0},{id:"x10",f:"30 nov",t:"Cuota de manejo",d:18000,c:0},
+   {id:"x11",f:"30 nov",t:"IVA cuota de manejo",d:3420,c:0},{id:"x12",f:"30 nov",t:"Chequera",d:45000,c:0},
+   {id:"x13",f:"30 nov",t:"IVA chequera",d:8550,c:0},{id:"x14",f:"30 nov",t:"Intereses",d:0,c:12000},
+   {id:"x15",f:"30 nov",t:"Retención en la fuente sobre intereses",d:840,c:0}],
+  pares:{p1:"x1",n2:"x2",n8:"x3",n4:"x4",n5:"x5",n6:"x6",n9:"x7",n10:"x8"},
+  partidas:{n3:["Cheque pendiente de cobro","No"],n12:["Consignación en tránsito","No"],x9:["Nota débito","Sí"],x10:["Nota débito","Sí"],
+   x11:["Nota débito","Sí"],x12:["Nota débito","Sí"],x13:["Nota débito","Sí"],x14:["Nota crédito","Sí"],x15:["Nota débito","Sí"]},
+  gmf:{base:2197500,valor:8790},
+  ajuste:{"111005":-72600,"511595":8790,"530515":18000,"530505":45000,"240810":11970,"135515":840,"421005":-12000},
+  pista:"Cuentas: 511595 GMF, 530505 Gastos bancarios (chequera), 530515 Comisiones (cuota de manejo), 240810 IVA descontable, 421005 Intereses, 135515 Retención a favor."};
+ [oct,nov].forEach(m=>{
+   m.toca=m.hechos.filter(h=>h.s);
+   let s=m.ini;m.aux=m.toca.map(h=>{s+=h.s==="entra"?h.v:-h.v;return {...h,deb:h.s==="entra"?h.v:0,cred:h.s==="sale"?h.v:0,saldo:s};});
+   m.libroFin=s;
+   m.extD=m.ext.reduce((a,e)=>a+e.d,0);m.extC=m.ext.reduce((a,e)=>a+e.c,0);m.extFin=m.extIni+m.extC-m.extD;
+   m.libroRows=[...m.prev,...m.toca];
+   const transito=m.libroRows.filter(r=>!m.pares[r.id]&&r.s==="entra").reduce((a,r)=>a+r.v,0);
+   const pend=m.libroRows.filter(r=>!m.pares[r.id]&&r.s==="sale").reduce((a,r)=>a+r.v,0);
+   const usados=new Set(Object.values(m.pares));const notas=m.ext.filter(e=>!usados.has(e.id));
+   m.ajustado=m.extFin+transito-pend; m.ajLib=m.libroFin+notas.reduce((a,e)=>a+e.c-e.d,0);
+ });
+ return [oct,nov];
+}
+const TIPOS=["Consignación en tránsito","Cheque pendiente de cobro","Nota débito","Nota crédito","Error del banco"];
+const PASOS=[];
+["oct","nov"].forEach((mk,mi)=>[["hechos","¿Qué toca el banco?"],["aux","Libro auxiliar"],["ext","Extracto"],["punteo","Punteo"],["partidas","Partidas conciliatorias"],["conc","Conciliación"],["ajustes","Asientos de ajuste"]]
+  .forEach(([k,t],i)=>PASOS.push({key:mk+"-"+k,mes:mi,tipo:k,titulo:t,num:PASOS.length+1})));
+PASOS.push({key:"cierre",mes:2,tipo:"cierre",titulo:"Preguntas de cierre",num:PASOS.length+1});
+
+/* ---------------- estado ---------------- */
+let S={X:null,actual:0,pasos:{}};let C=null;
+function st(k){return S.pasos[k]||(S.pasos[k]={ok:false,intentos:0,r:{}});}
+let tSave=null;
+function save(){const est=$("#estadoGuardado");
+  if(!API){try{localStorage.setItem("taller-conc",JSON.stringify(S));}catch(e){}return;}
+  est.textContent="Guardando…";clearTimeout(tSave);tSave=setTimeout(async()=>{try{
+    const r=await fetch(API,{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json","X-CSRFToken":csrf,"X-CSRF-Token":csrf},body:JSON.stringify(S)});
+    if(!r.ok)throw 0;est.textContent="Avance guardado "+new Date().toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"});}
+    catch(e){est.textContent="No se pudo guardar. Se reintenta con el próximo cambio.";}},600);}
+async function load(){
+  if(!API){try{const r=localStorage.getItem("taller-conc");if(r)S=JSON.parse(r);}catch(e){}return true;}
+  try{const r=await fetch(API,{credentials:"same-origin"});if(r.status===403){$(".wrap").innerHTML='<div class="alert warn">Este taller todavía no está activo para usted. El instructor lo activa cuando corresponda.</div>';return false;}
+    const j=await r.json();if(j&&j.datos&&j.datos.pasos)S=j.datos;}catch(e){$("#estadoGuardado").textContent="No se pudo cargar su avance.";}
+  return true;}
+
+/* ---------------- interfaz ---------------- */
+function stepper(){const nav=$("#stepper");nav.innerHTML="";let mes=-1;
+  PASOS.forEach((p,i)=>{if(p.mes!==mes){mes=p.mes;const s=document.createElement("span");s.className="mes";s.textContent=["Octubre","Noviembre","Cierre"][mes];nav.appendChild(s);}
+    const b=document.createElement("button");b.textContent=p.num;b.title=p.titulo;
+    const ok=st(p.key).ok;if(ok)b.classList.add("hecho");if(i===S.actual)b.classList.add("actual");
+    b.disabled=S.X==null||(i>0&&!st(PASOS[i-1].key).ok&&!ok);b.onclick=()=>{S.actual=i;render();save();};nav.appendChild(b);});}
+function inp(name,val,cls){return `<input class="num ${cls||""}" inputmode="decimal" data-k="${name}" value="${esc(val??"")}" aria-label="${name}">`;}
+function sel(name,opts,val){return `<select data-k="${name}" aria-label="${name}"><option value="">—</option>${opts.map(o=>`<option${o===val?" selected":""}>${esc(o)}</option>`).join("")}</select>`;}
+function tbl(head,rows,numCols=[]){return `<div class="tbl"><table><thead><tr>${head.map((h,i)=>`<th${numCols.includes(i)?' class="num"':""}>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;}
+const valTxt=(m,v)=>fmt(v);
+
+function render(){
+  stepper();const p=PASOS[S.actual],r=st(p.key).r,box=$("#paso");$("#fb").innerHTML="";
+  if(S.X==null){box.innerHTML=`<div class="alert warn">Escriban primero el valor de su CONS-0002 y opriman «Empezar con este valor».</div>`;$("#acciones").hidden=true;return;}
+  $("#acciones").hidden=false;const m=p.mes<2?C[p.mes]:null;
+  let h=`<h2><span class="n">${String(p.num).padStart(2,"0")}</span> ${m?m.nombre+" · ":""}${p.titulo}</h2>`;
+  if(p.tipo==="hechos"){
+    h+=`<p class="hint">Marquen los hechos que afectan la cuenta 111005 Bancolombia y digan si entra o sale dinero del banco. Lo que se cobró o pagó en efectivo se queda en la caja general, y una venta a crédito no mueve dinero.</p>`;
+    h+=tbl(["Fecha","Documento","Hecho","Valor","¿Toca 111005?","¿Entra o sale?"],m.hechos.map(x=>`<tr><td>${x.f}</td><td>${x.doc}</td><td>${esc(x.t)}</td><td class="n">${valTxt(m,x.v)}</td>
+      <td data-c="t-${x.id}" style="text-align:center"><input type="checkbox" class="ok" data-k="t-${x.id}" ${r["t-"+x.id]?"checked":""} aria-label="Toca el banco"></td><td data-c="s-${x.id}">${sel("s-"+x.id,["Entra","Sale"],r["s-"+x.id])}</td></tr>`),[3]);
+  }
+  if(p.tipo==="aux"){
+    h+=`<p class="hint">Pasen los hechos que tocan el banco, en orden de fecha. Débito: entra al banco. Crédito: sale. Escriban el saldo de cada renglón.</p>`;
+    const rows=[`<tr class="ini"><td>${p.mes?"1 nov":"1 oct"}</td><td></td><td>Saldo inicial${p.mes?" (ajustado de octubre)":""}</td><td></td><td></td><td class="n">${fmt(m.ini)}</td></tr>`]
+      .concat(m.aux.map(x=>`<tr><td>${x.f}</td><td>${x.doc}</td><td>${esc(x.t)}</td><td data-c="d-${x.id}" class="c-val">${inp("d-"+x.id,r["d-"+x.id],"in")}</td><td data-c="c-${x.id}" class="c-val">${inp("c-"+x.id,r["c-"+x.id],"out")}</td><td data-c="sl-${x.id}" class="c-val">${inp("sl-"+x.id,r["sl-"+x.id])}</td></tr>`));
+    h+=tbl(["Fecha","Doc.","Detalle","Débito","Crédito","Saldo"],rows,[3,4,5]);
+  }
+  if(p.tipo==="ext"){
+    h+=`<div class="doc"><p><b>Bancolombia</b> · Cuenta corriente de la empresa · Extracto de ${m.nombre.toLowerCase()} de 2026 · Saldo anterior: <b>${fmt(m.extIni)}</b></p></div>`;
+    h+=tbl(["Fecha","Descripción","Débitos","Créditos"],m.ext.map(e=>`<tr><td>${e.f}</td><td>${esc(e.t)}</td><td class="n out">${e.d?fmt(e.d):""}</td><td class="n in">${e.c?fmt(e.c):""}</td></tr>`),[2,3]);
+    h+=`<p class="hint">Sumen el extracto. Recuerden: para el banco, débito es lo que nos resta y crédito lo que nos suma.</p><div class="row">
+      <label class="f">Total débitos<span data-c="ed">${inp("ed",r.ed)}</span></label><label class="f">Total créditos<span data-c="ec">${inp("ec",r.ec)}</span></label><label class="f">Saldo final del extracto<span data-c="ef">${inp("ef",r.ef)}</span></label></div>`;
+  }
+  if(p.tipo==="punteo"){
+    h+=`<p class="hint">Marquen con ✓, en el libro y en el extracto a la vez, cada movimiento que aparece en los dos por el mismo valor. Un débito del libro va con un crédito del extracto.${p.mes?" La fila amarilla es la partida que quedó pendiente en octubre: ¿apareció este mes?":""}</p><div class="two">`;
+    h+=tbl(["Libro","Débito","Crédito","✓"],m.libroRows.map(x=>`<tr data-c="pl-${x.id}"${m.prev.includes(x)?' class="prev"':""}><td>${x.f} ${x.doc}</td><td class="n in">${x.s==="entra"?fmt(x.v):""}</td><td class="n out">${x.s==="sale"?fmt(x.v):""}</td><td class="c-ok"><input type="checkbox" class="ok" data-k="pl-${x.id}" ${r["pl-"+x.id]?"checked":""} aria-label="Punteado"></td></tr>`),[1,2]);
+    h+=tbl(["Extracto","Débito","Crédito","✓"],m.ext.map(e=>`<tr data-c="pe-${e.id}"><td>${e.f} ${esc(e.t)}</td><td class="n out">${e.d?fmt(e.d):""}</td><td class="n in">${e.c?fmt(e.c):""}</td><td class="c-ok"><input type="checkbox" class="ok" data-k="pe-${e.id}" ${r["pe-"+e.id]?"checked":""} aria-label="Punteado"></td></tr>`),[1,2]);
+    h+=`</div>`;
+  }
+  if(p.tipo==="partidas"){
+    h+=`<p class="hint">Estas son las partidas que quedaron sin marca. Digan qué es cada una y si lleva asiento de ajuste en libros.</p>`;
+    const all=[...m.libroRows.map(x=>({id:x.id,t:`${x.f} ${x.doc} (libro)`,v:x.v})),...m.ext.map(e=>({id:e.id,t:`${e.f} ${e.t} (extracto)`,v:e.d||e.c}))].filter(x=>m.partidas[x.id]);
+    h+=tbl(["Partida","Valor","¿Qué es?","¿Lleva asiento?"],all.map(x=>`<tr><td>${esc(x.t)}</td><td class="n">${fmt(x.v)}</td><td data-c="ti-${x.id}">${sel("ti-"+x.id,TIPOS,r["ti-"+x.id])}</td><td data-c="as-${x.id}">${sel("as-"+x.id,["Sí","No"],r["as-"+x.id])}</td></tr>`),[1]);
+    if(m.gmf)h+=`<p class="hint">Comprueben el GMF: es el 4 por mil de los cheques y transferencias que el banco pagó este mes.</p><div class="row"><label class="f">Base del GMF<span data-c="gb">${inp("gb",r.gb)}</span></label><label class="f">GMF (4 x 1.000)<span data-c="gv">${inp("gv",r.gv)}</span></label></div>`;
+  }
+  if(p.tipo==="conc"){
+    h+=`<p class="hint">Lleguen al saldo ajustado por los dos caminos. Desde el extracto: se suman las consignaciones en tránsito y se restan los cheques pendientes. Desde libros: se suman las notas crédito y se restan las notas débito.</p><div class="row">
+      <label class="f">Saldo según extracto<span data-c="se">${inp("se",r.se)}</span></label><label class="f">Saldo ajustado desde el extracto<span data-c="ae">${inp("ae",r.ae)}</span></label></div><div class="row">
+      <label class="f">Saldo en libros<span data-c="sl">${inp("sl",r.sl)}</span></label><label class="f">Saldo ajustado desde libros<span data-c="al">${inp("al",r.al)}</span></label></div>`;
+  }
+  if(p.tipo==="ajustes"){
+    const n=Math.max(r.n||0,p.mes?9:5);
+    h+=`<p class="hint">Registren solo lo que la empresa no sabía. Escriban el código de 6 dígitos. ${esc(m.pista)}</p>`;
+    let rows=[];for(let i=0;i<n;i++)rows.push(`<tr><td><input list="cuentas" data-k="a${i}" value="${esc(r["a"+i]||"")}" placeholder="Código y cuenta" aria-label="Cuenta"></td><td class="c-val">${inp("ad"+i,r["ad"+i])}</td><td class="c-val">${inp("ac"+i,r["ac"+i])}</td></tr>`);
+    h+=tbl(["Cuenta","Débito","Crédito"],rows,[1,2])+`<div class="row"><button id="masFila" class="mini">+ Agregar renglón</button></div>`;
+  }
+  if(p.tipo==="cierre"){
+    const Q=["¿Por qué el cheque 0004 no lleva asiento de ajuste, si el banco todavía no lo ha pagado?",
+      "La consignación CONS-0005 se hizo el 30 de noviembre por la tarde. ¿En qué extracto debe aparecer y qué hacen si no aparece?",
+      "¿Por qué la retención de 840 sobre los intereses es un activo para la empresa y no un gasto?",
+      "Si el extracto mostrara el cheque 0003 pagado por 2.100.000 en lugar de 210.000, ¿quién se equivocó, lleva asiento y qué hace la empresa?",
+      "¿Por qué no debe conciliar la misma persona que maneja la chequera?"];
+    h+=`<p class="hint">Respondan con sus palabras. El instructor lee estas respuestas.</p>`+Q.map((q,i)=>`<label class="f" style="font-size:.95rem;color:var(--fg)">${i+1}. ${q}<textarea data-k="q${i}">${esc(r["q"+i]||"")}</textarea></label>`).join("");
+  }
+  box.innerHTML=`<div class="card">${h}</div>`;
+  box.querySelectorAll("[data-k]").forEach(el=>{const ev=el.type==="checkbox"||el.tagName==="SELECT"?"change":"input";
+    el.addEventListener(ev,()=>{r[el.dataset.k]=el.type==="checkbox"?el.checked:el.value;save();});});
+  const mf=$("#masFila");if(mf)mf.onclick=()=>{r.n=Math.max(r.n||0,p.mes?9:5)+1;render();save();};
+  const s=st(p.key);$("#btnRevisar").textContent=p.tipo==="cierre"?"Enviar respuestas":"Revisar";
+  $("#btnSig").hidden=!(s.ok&&S.actual<PASOS.length-1);
+  if(s.ok)$("#fb").innerHTML=`<span class="alert good">Paso correcto.</span>`;
+}
+
+/* ---------------- corrección ---------------- */
+function marca(k,ok){const c=document.querySelector(`[data-c="${k}"]`);if(c){c.classList.toggle("mal",!ok);c.classList.toggle("bien",ok);}return ok;}
+function revisar(){
+  const p=PASOS[S.actual],s=st(p.key),r=s.r,m=p.mes<2?C[p.mes]:null;let errores=0,msg="";
+  const chk=(k,ok)=>{if(!marca(k,ok))errores++;};
+  if(p.tipo==="hechos")m.hechos.forEach(x=>{chk("t-"+x.id,!!r["t-"+x.id]===!!x.s);if(x.s)chk("s-"+x.id,(r["s-"+x.id]||"").toLowerCase()===x.s);});
+  if(p.tipo==="aux")m.aux.forEach(x=>{const d=parse(r["d-"+x.id]),c=parse(r["c-"+x.id]);
+    chk("d-"+x.id,x.deb?igual(d,x.deb):(isNaN(d)||d===0));chk("c-"+x.id,x.cred?igual(c,x.cred):(isNaN(c)||c===0));chk("sl-"+x.id,igual(parse(r["sl-"+x.id]),x.saldo));});
+  if(p.tipo==="ext"){chk("ed",igual(parse(r.ed),m.extD));chk("ec",igual(parse(r.ec),m.extC));chk("ef",igual(parse(r.ef),m.extFin));}
+  if(p.tipo==="punteo"){const usados=new Set(Object.values(m.pares));
+    m.libroRows.forEach(x=>chk("pl-"+x.id,!!r["pl-"+x.id]===!!m.pares[x.id]));m.ext.forEach(e=>chk("pe-"+e.id,!!r["pe-"+e.id]===usados.has(e.id)));}
+  if(p.tipo==="partidas"){Object.entries(m.partidas).forEach(([id,[t,a]])=>{chk("ti-"+id,r["ti-"+id]===t);chk("as-"+id,r["as-"+id]===a);});
+    if(m.gmf){chk("gb",igual(parse(r.gb),m.gmf.base));chk("gv",igual(parse(r.gv),m.gmf.valor));}}
+  if(p.tipo==="conc"){chk("se",igual(parse(r.se),m.extFin));chk("ae",igual(parse(r.ae),m.ajustado));chk("sl",igual(parse(r.sl),m.libroFin));chk("al",igual(parse(r.al),m.ajLib));}
+  if(p.tipo==="ajustes"){const net={};let D=0,Cr=0,sinCod=0;const n=Math.max(r.n||0,p.mes?9:5);
+    for(let i=0;i<n;i++){const d=parse(r["ad"+i])||0,c=parse(r["ac"+i])||0;if(!d&&!c)continue;const k=cod(r["a"+i]);if(!k||k.length!==6){sinCod++;continue;}
+      net[k]=(net[k]||0)+d-c;D+=d;Cr+=c;}
+    const exp=m.ajuste;const keys=new Set([...Object.keys(exp),...Object.keys(net)]);const malas=[];
+    keys.forEach(k=>{if(Math.round(net[k]||0)!==Math.round(exp[k]||0))malas.push(k);});
+    if(sinCod){errores++;msg=`Hay ${sinCod} renglón(es) sin un código de 6 dígitos. `;}
+    if(Math.round(D)!==Math.round(Cr)){errores++;msg+=`No hay sumas iguales: débitos ${fmt(D)} y créditos ${fmt(Cr)}. `;}
+    if(malas.length){errores+=malas.length;msg+=`Revisen ${malas.length===1?"una cuenta":malas.length+" cuentas"}: falta, sobra o el valor no es el correcto. `;}
+  }
+  if(p.tipo==="cierre"){const vac=[0,1,2,3,4].filter(i=>!(r["q"+i]||"").trim()||(r["q"+i]||"").trim().length<15);if(vac.length){errores=vac.length;msg=`Falta responder bien ${vac.length===1?"una pregunta":vac.length+" preguntas"} (mínimo una frase).`;}}
+  s.intentos++;s.ok=errores===0;
+  $("#fb").innerHTML=s.ok?`<span class="alert good">${p.tipo==="cierre"?"Respuestas enviadas al instructor. ¡Terminaron el taller!":"¡Correcto! Pasen al siguiente paso."}</span>`
+    :`<span class="alert bad">${msg||`Hay ${errores} ${errores===1?"respuesta":"respuestas"} por corregir (en rojo).`}</span>`;
+  $("#btnSig").hidden=!(s.ok&&S.actual<PASOS.length-1);stepper();save();
+}
+
+$("#btnRevisar").onclick=revisar;
+$("#btnSig").onclick=()=>{S.actual=Math.min(S.actual+1,PASOS.length-1);render();save();window.scrollTo({top:$("#stepper").offsetTop-10,behavior:"smooth"});};
+$("#btnX").onclick=()=>{const v=parse($("#valX").value);if(isNaN(v)||v<=0){toast("Escriban el valor de su CONS-0002, por ejemplo 649.100.");return;}
+  S.X=Math.round(v);C=caso(S.X);bloquearX();render();save();};
+function bloquearX(){$("#valX").value=fmt(S.X);$("#valX").disabled=true;$("#btnX").hidden=true;$("#xInfo").textContent="X = "+fmt(S.X);}
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,3200);}
+
+(async()=>{if(await load()===false)return;if(S.X!=null){C=caso(S.X);bloquearX();}render();})();
+})();
+</script>
+{% endraw %}
+
+</body></html>
