@@ -1,9 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  async rewrites() {
+    return {
+      // El portal (/) es por ahora la página de la app Flask, servida tal cual desde public/portal/.
+      beforeFiles: [{ source: "/", destination: "/portal/index.html" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
 };
 
 export default nextConfig;
