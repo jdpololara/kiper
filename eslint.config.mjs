@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Código Flask de referencia: solo lectura, no se mantiene.
+    "legacy/**",
   ]),
 ]);
 
