@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talleres contables · SENA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23178a80'/%3E%3Cpath d='M8 10h7v13H8zM17 10h7v13h-7z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--verde:#178a80;--verde-o:#0f6b63;--verde-c:#e6f4f2;--fondo:#f4f7f7;--tinta:#1d2b2a;--gris:#5b6b6a;--borde:#dfe7e6;--blanco:#fff;--rojo:#b23b3b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--tinta)}
+a{color:var(--verde)}
+button{font:inherit;cursor:pointer}
+.top{background:var(--blanco);border-bottom:1px solid var(--borde);display:flex;align-items:center;gap:12px;padding:10px 20px;position:sticky;top:0;z-index:5}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700}
+.marca .logo{width:34px;height:34px;border-radius:9px;background:var(--verde);display:grid;place-items:center}
+.marca small{display:block;font-weight:400;color:var(--gris);font-size:12px}
+.esp{flex:1}
+.chip{display:flex;align-items:center;gap:8px;font-size:14px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--verde-c);color:var(--verde-o);display:grid;place-items:center;font-weight:700;font-size:13px}
+.btn{text-decoration:none;display:inline-block;border:0;border-radius:8px;padding:9px 16px;background:var(--verde);color:#fff;font-weight:600}
+.btn:hover{background:var(--verde-o)}
+.btn.sec{background:var(--blanco);color:var(--verde-o);border:1px solid var(--borde)}
+.btn.sec:hover{background:var(--verde-c)}
+.btn.peq{padding:6px 11px;font-size:13px}
+.btn.rojo{background:var(--blanco);color:var(--rojo);border:1px solid #efd3d3}
+main{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--gris);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:var(--blanco);border:1px solid var(--borde);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .15s}
+.card:hover{box-shadow:0 6px 22px #0b3b3712}
+.card .franja{height:8px}
+.card .cuerpo{padding:18px 18px 12px;flex:1}
+.card h2{font-size:19px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.card p{margin:0;color:var(--gris);font-size:14px;line-height:1.45}
+.card .pie{padding:12px 18px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cifras{display:flex;gap:16px;margin-top:12px;font-size:13px;color:var(--gris)}
+.cifras b{display:block;font-size:20px;color:var(--tinta)}
+.etq{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:#fff3d6;color:#7a5410}
+.etq.gris{background:#eceff0;color:var(--gris)}
+.etq.ok{background:var(--verde-c);color:var(--verde-o)}
+.nota{font-size:13px;color:var(--gris)}
+.mover{margin-left:auto;display:flex;gap:4px}
+.mover button{border:1px solid var(--borde);background:var(--blanco);border-radius:6px;width:28px;height:28px;color:var(--gris)}
+.nueva{border:2px dashed var(--borde);background:transparent;border-radius:14px;min-height:180px;display:grid;place-items:center;color:var(--gris);text-align:center;padding:20px}
+.nueva:hover{border-color:var(--verde);color:var(--verde-o)}
+.login{max-width:380px;margin:60px auto;background:var(--blanco);border:1px solid var(--borde);border-radius:16px;padding:30px}
+.login h1{text-align:center}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--borde);border-radius:8px;font:inherit;background:#fff;color:var(--tinta)}
+input:focus,textarea:focus{outline:2px solid var(--verde-c);border-color:var(--verde)}
+.error{color:var(--rojo);font-size:14px;min-height:20px;margin-top:10px}
+.modal{position:fixed;inset:0;background:#0b1f1d66;display:grid;place-items:center;padding:16px;z-index:20}
+.modal .caja{background:var(--blanco);border-radius:14px;padding:22px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+.fila{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}
+.chk input{width:auto}
+.colores{display:flex;gap:8px;flex-wrap:wrap}
+.colores button{width:30px;height:30px;border-radius:50%;border:3px solid transparent}
+.colores button.sel{border-color:var(--tinta)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--borde);text-align:left}
+.cargando{padding:60px;text-align:center;color:var(--gris)}
+@media (max-width:600px){.top{padding:10px 14px}.marca small,.chip .nom{display:none}main{padding:20px 16px 50px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"><div class="cargando">Cargando…</div></div>
+<script>
+'use strict';
+if (!location.pathname.endsWith('/')) location.replace(location.pathname + '/' + location.search);
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const COLORES = ['#178a80', '#2f6fb0', '#8a5a17', '#7b3fa0', '#b23b3b', '#2e7d32', '#5b6b6a'];
+let E = null;
+
+async function api(url, datos) {
+  const r = await fetch('api/' + url, datos === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Error');
+  return j;
+}
+async function cargar() {
+  E = await api('estado');
+  E.usuario ? pintar() : pintarLogin();
+}
+const LOGO = '<span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M3 5h7v14H3zM14 5h7v14h-7z"/></svg></span>';
+
+function pintarLogin() {
+  $('#app').innerHTML = `<div class="login"><div class="marca" style="justify-content:center;margin-bottom:10px">${LOGO}</div>
+    <h1>Talleres contables</h1><p class="sub" style="text-align:center">Entre una vez y escoja su taller.</p>
+    <form id="flog"><label>Usuario</label><input id="lus" autocomplete="username" autofocus>
+    <label>Clave</label><input id="lpw" type="password" autocomplete="current-password">
+    <div class="error" id="lerr"></div><button class="btn" style="width:100%;margin-top:6px">Entrar</button></form>
+    <p class="nota" style="margin-top:18px;text-align:center">Es el mismo usuario y clave que usa en Costos, Activos I o Activos II.</p></div>`;
+  $('#flog').onsubmit = async (ev) => {
+    ev.preventDefault();
+    try { await api('login', { username: $('#lus').value, password: $('#lpw').value }); cargar(); }
+    catch (e) { $('#lerr').textContent = e.message; }
+  };
+}
+
+function tarjeta(t, ins, i, n) {
+  const r = t.resumen;
+  const cifras = r ? `<div class="cifras"><span><b>${r.aprendices}</b>aprendices</span><span><b>${r.empresas}</b>empresas</span>${r.activos7 !== undefined ? `<span><b>${r.activos7}</b>entraron en 7 días</span>` : ''}</div>` : '';
+  const oculto = (ins && !t.visible ? '<span class="etq">Oculto a aprendices</span>' : '') + (t.copia && t.activo === false ? ' <span class="etq gris">Archivado</span>' : '');
+  const sub = t.copia && ins ? `<p class="nota" style="margin-top:6px">Taller nuevo · ${esc((E.tipos || {})[t.tipo_taller] || t.tipo_taller)} · ${esc(t.ruta)}</p>` : '';
+  let pie;
+  if (t.tipo === 'enlace') pie = `<a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">Abrir</a>`;
+  else if (t.copia && t.activo === false) pie = `<button class="btn" data-arch="${t.id}" data-act="1">Restaurar</button>`;
+  else if (t.puede) pie = `<a class="btn" href="ir/${t.id}">Entrar</a>`;
+  else pie = `<a class="btn sec" href="${esc(t.ruta)}">Entrar con mi clave de este taller</a>`;
+  const edit = ins ? `<button class="btn sec peq" data-edit="${t.id}">Editar</button><span class="mover"><button title="Mover antes" data-mov="${i},-1" ${i ? '' : 'disabled'}>‹</button><button title="Mover después" data-mov="${i},1" ${i < n - 1 ? '' : 'disabled'}>›</button></span>` : '';
+  return `<div class="card"><div class="franja" style="background:${esc(t.color)}"></div><div class="cuerpo">
+    <h2>${esc(t.nombre)} ${oculto}</h2><p>${esc(t.desc)}</p>${sub}${cifras}</div><div class="pie">${pie}${edit}</div></div>`;
+}
+
+function pintar() {
+  const u = E.usuario, ins = u.instructor;
+  const ini = (u.nombre || u.username).split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join('');
+  const lista = E.talleres;
+  $('#app').innerHTML = `<header class="top"><div class="marca">${LOGO}<span>Talleres contables<small>SENA · Contabilidad</small></span></div><span class="esp"></span>
+    <div class="chip"><span class="av">${esc(ini)}</span><span class="nom">${esc(u.nombre)}<br><small class="nota">${ins ? 'Instructor' : 'Aprendiz'}</small></span></div>
+    <button class="btn sec peq" id="bsalir">Salir</button></header>
+    <main><h1>${ins ? 'Mis talleres' : 'Hola, ' + esc((u.nombre || '').split(' ')[0] || u.username)}</h1>
+    <p class="sub">${ins ? 'Escoja a qué taller quiere entrar. Desde cualquier taller vuelve aquí con «Mis talleres» en el menú de su perfil.' : 'Escoja el taller en el que va a trabajar hoy.'}</p>
+    <div class="grid">${lista.map((t, i) => tarjeta(t, ins, i, lista.length)).join('')}
+    ${ins ? '<button class="nueva" id="bcrear"><span><b style="font-size:28px">+</b><br>Crear taller nuevo<br><small>Igual a uno de los talleres, pero vacío</small></span></button>' : ''}
+    ${ins ? '<button class="nueva" id="bnuevo"><span><b style="font-size:28px">+</b><br>Agregar enlace<br><small>Guía, Drive, formulario, video…</small></span></button>' : ''}</div>
+    ${ins ? '<p class="nota" style="margin-top:26px"><a href="#" id="bentradas">Ver quién ha entrado por el portal</a></p>' : ''}</main>`;
+  $('#bsalir').onclick = salir;
+  if (!ins) return;
+  document.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => editar(lista.find((t) => t.id === b.dataset.edit))));
+  document.querySelectorAll('[data-mov]').forEach((b) => (b.onclick = async () => {
+    const [i, d] = b.dataset.mov.split(',').map(Number);
+    const ids = lista.map((t) => t.id);
+    [ids[i], ids[i + d]] = [ids[i + d], ids[i]];
+    await api('orden', { ids }); cargar();
+  }));
+  $('#bcrear').onclick = crear;
+  document.querySelectorAll('[data-arch]').forEach((b) => (b.onclick = async () => { await api('archivar/' + b.dataset.arch, { activo: !!b.dataset.act }); cargar(); }));
+  $('#bnuevo').onclick = () => editar({ tipo: 'enlace', nombre: '', desc: '', url: '', color: '#5b6b6a', visible: 1 });
+  $('#bentradas').onclick = async (ev) => {
+    ev.preventDefault();
+    const r = await api('entradas');
+    modal(`<h2 style="margin-top:0">Entradas por el portal</h2>${r.length ? `<table><tr><th>Usuario</th><th>Taller</th><th>Cuándo</th></tr>${r.map((x) => `<tr><td>${esc(x.username)}</td><td>${esc(x.taller)}</td><td>${esc(x.cuando)}</td></tr>`).join('')}</table>` : '<p class="nota">Todavía nadie.</p>'}<div class="fila"><button class="btn" data-cerrar>Cerrar</button></div>`);
+  };
+}
+
+function modal(html) {
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.innerHTML = `<div class="caja">${html}</div>`;
+  m.addEventListener('click', (ev) => { if (ev.target === m || ev.target.closest('[data-cerrar]')) m.remove(); });
+  document.body.appendChild(m);
+  return m;
+}
+
+function editar(t) {
+  const enlace = t.tipo === 'enlace';
+  let color = t.color;
+  const m = modal(`<h2 style="margin-top:0">${t.id ? 'Editar' : 'Agregar'} ${enlace ? 'enlace' : 'taller'}</h2>
+    <label>Nombre</label><input id="enom" value="${esc(t.nombre)}">
+    <label>Descripción</label><textarea id="edesc" rows="3">${esc(t.desc)}</textarea>
+    ${enlace ? `<label>Enlace (https://…)</label><input id="eurl" value="${esc(t.url)}">` : ''}
+    <label>Color</label><div class="colores">${COLORES.map((c) => `<button type="button" style="background:${c}" data-c="${c}" class="${c === color ? 'sel' : ''}"></button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="evis" ${t.visible ? 'checked' : ''}> Visible para los aprendices</label>
+    <div class="error" id="eerr"></div>
+    <div class="fila">${t.copia ? '<button class="btn rojo" id="eelim">Eliminar taller</button>' : ''}${t.copia && t.activo !== false ? '<button class="btn rojo" id="earch">Archivar</button><span class="esp"></span>' : t.copia ? '<span class="esp"></span>' : ''}${enlace && t.id ? '<button class="btn rojo" id="eborrar">Quitar</button><span class="esp"></span>' : ''}<button class="btn sec" data-cerrar>Cancelar</button><button class="btn" id="eguardar">Guardar</button></div>`);
+  m.querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => { color = b.dataset.c; m.querySelectorAll('[data-c]').forEach((x) => x.classList.toggle('sel', x === b)); }));
+  m.querySelector('#eguardar').onclick = async () => {
+    try {
+      await api('tarjeta', { id: t.id || '', nombre: m.querySelector('#enom').value, desc: m.querySelector('#edesc').value, url: enlace ? m.querySelector('#eurl').value : null, color, visible: m.querySelector('#evis').checked });
+      m.remove(); cargar();
+    } catch (e) { m.querySelector('#eerr').textContent = e.message; }
+  };
+  const ba = m.querySelector('#earch');
+  if (ba) ba.onclick = async () => {
+    if (ba.dataset.ok !== '1') { ba.dataset.ok = '1'; ba.textContent = '¿Seguro? Oprima otra vez'; return; }
+    await api('archivar/' + t.id, { activo: false }); m.remove(); cargar();
+  };
+  const be = m.querySelector('#eelim');
+  if (be) be.onclick = () => { m.remove(); eliminarTaller(t); };
+  const bb = m.querySelector('#eborrar');
+  if (bb) bb.onclick = async () => { await api('tarjeta/' + t.id + '/borrar', {}); m.remove(); cargar(); };
+}
+
+function eliminarTaller(t) {
+  const m = modal(`<h2 style="margin-top:0;color:#b42318">¿Eliminar el taller «${esc(t.nombre)}»?</h2>
+    <p>Se borra <b>todo</b> lo de este taller: aprendices, empresas, documentos, notas y su dirección <b>${esc(t.ruta)}</b>. Los demás talleres no cambian.</p>
+    <p class="nota">Por si fue un error, queda una copia escondida 7 días; después se borra sola.</p>
+    <div class="error" id="xerr"></div>
+    <div class="fila"><button class="btn sec" data-cerrar>Cancelar</button><span class="esp"></span><button class="btn rojo" id="xok">Sí, eliminar</button></div>`);
+  const ok = m.querySelector('#xok');
+  ok.onclick = async () => {
+    ok.disabled = true;
+    try { await api('eliminar/' + t.id, { confirmar: true }); m.remove(); cargar(); }
+    catch (e) { m.querySelector('#xerr').textContent = e.message; ok.disabled = false; }
+  };
+}
+
+function crear() {
+  const tipos = E.tipos || {};
+  let color = '#7b3fa0';
+  const m = modal(`<h2 style="margin-top:0">Crear taller nuevo</h2>
+    <p class="nota">Nace igual al taller que escoja, pero <b>vacío</b>: sin empresas, sin aprendices y con sus datos aparte. Lo que ya existe no cambia. Las mejoras que se hagan al taller original también le llegan a este.</p>
+    <label>¿Igual a cuál taller?</label><select id="ctipo">${Object.entries(tipos).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>
+    <label>Nombre</label><input id="cnom" placeholder="Ej.: Activos I · Ficha 3145678">
+    <label>Descripción (opcional)</label><textarea id="cdesc" rows="2"></textarea>
+    <label>Color</label><div class="colores">${COLORES.map((c) => `<button type="button" style="background:${c}" data-c="${c}" class="${c === color ? 'sel' : ''}"></button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="cvis"> Visible para los aprendices desde ya</label>
+    <p class="nota">Los aprendices entran con su mismo usuario de Costos (o se registran con el código de su empresa, como siempre).</p>
+    <div class="error" id="cerr"></div>
+    <div class="fila"><button class="btn sec" data-cerrar>Cancelar</button><button class="btn" id="cok">Crear y entrar</button></div>`);
+  m.querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => { color = b.dataset.c; m.querySelectorAll('[data-c]').forEach((x) => x.classList.toggle('sel', x === b)); }));
+  m.querySelector('#cok').onclick = async () => {
+    const b = m.querySelector('#cok');
+    b.disabled = true; b.textContent = 'Creando…';
+    try {
+      const r = await api('crear', { tipo: m.querySelector('#ctipo').value, nombre: m.querySelector('#cnom').value, desc: m.querySelector('#cdesc').value, color, visible: m.querySelector('#cvis').checked });
+      location.href = 'ir/' + r.id;
+    } catch (e) { m.querySelector('#cerr').textContent = e.message; b.disabled = false; b.textContent = 'Crear y entrar'; }
+  };
+}
+
+async function salir() {
+  // Cierra también la sesión de cada taller en este navegador.
+  const rutas = ['/costos/', '/activos/', '/activos2/'].concat((E.talleres || []).filter((t) => t.copia).map((t) => t.ruta));
+  await Promise.all(rutas.map((r) => fetch(r + 'api/logout', { method: 'POST' }).catch(() => null)));
+  await api('salir', {});
+  cargar();
+}
+cargar().catch(() => { $('#app').innerHTML = '<div class="cargando">No se pudo cargar. Recargue la página.</div>'; });
+</script>
+</body>
+</html>
