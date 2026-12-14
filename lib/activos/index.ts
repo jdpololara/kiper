@@ -8,6 +8,7 @@ import { INDEX_HTML } from './pagina';
 import { rutasEmpresas } from './rutas-empresas';
 import { rutasPos } from './pos';
 import { rutasCaja } from './caja';
+import { rutasOperaciones } from './operaciones';
 
 function crearActivos(taller: TallerActivos): Activos {
   const A = crearBase(taller) as Activos;
@@ -20,6 +21,7 @@ function crearActivos(taller: TallerActivos): Activos {
   rutasEmpresas(A);
   rutasPos(A);
   rutasCaja(A);
+  rutasOperaciones(A);
   return A;
 }
 
