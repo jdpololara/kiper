@@ -242,11 +242,22 @@ export function crearBase(taller: TallerActivos) {
     return r && Number(r.n) > 1 ? r.id : null;
   }
 
+  /** Prácticas en las que el aprendiz crea él mismo productos y terceros (v1.56, setting practicas_sin_datos). */
+  async function xidsPracticaSinDatos(): Promise<Set<number>> {
+    const r = await db.get("SELECT v FROM settings WHERE k='practicas_sin_datos'");
+    const v = r ? json(r.v, []) : [];
+    return new Set(Array.isArray(v) ? (v as number[]) : []);
+  }
+
   async function llenarPractica(lid: number, xid: number, uid: number) {
     const base = await basePractica(xid);
     const u = await db.get('SELECT role FROM users WHERE id=?', uid);
     if (base && base !== lid && !(u && u.role === 'instructor')) await clonarLibro(base, lid, true);
     else await libroEnBlanco(lid);
+    if ((await xidsPracticaSinDatos()).has(xid) && !(u && u.role === 'instructor')) {
+      await db.run('DELETE FROM productos WHERE empresa_id=?', lid);
+      await db.run("DELETE FROM terceros WHERE empresa_id=? AND COALESCE(doc,'')!='222222222222'", lid);
+    }
   }
 
   async function resincronizarPracticas(xid: number, todas = false) {

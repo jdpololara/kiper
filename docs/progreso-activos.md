@@ -27,7 +27,11 @@ Cómo se porta (igual que Costos):
 - [x] 4656-5317 ejercicios con clave y revisión → `ejercicios.ts` (5141-5317 son cargas únicas por archivo JSON al arrancar: no aplican en Vercel)
 - [x] 5317-6445 devoluciones, ajustes, activos fijos, kárdex, estados, caso, editar activo, clave AF → `devoluciones.ts`, `activos-fijos.ts`, `inventario.ts`, `activos-edicion.ts`
 - [ ] 6445 reportes.py (módulo instalado dentro del archivo principal)
-- [ ] 6503-7044 caja del día, evaluación, instalación de módulos
+- [x] 6503-6750 caja del día y evaluación: cargas únicas por archivo (no aplican); sí se porta practicas_sin_datos en `llenarPractica`
+- [ ] 6750-7044 instalación de módulos (en el orden del archivo): reportes, comercial, correccion, devoluciones, arqueos, perfiles, portal_sso,
+  clave_visible, paso_a_paso, edicion_aprendiz, conciliacion_rev, borrador, bancos_edit, errores_aprendiz, arqueo_anular, inventario,
+  aula_comun, practicas_cierre (A2), cartera, practicas_cartera, extracto_archivo, borrar_practicas, error_empresa, corrige_todo,
+  medio_pago_doc, firmas_taller, sencillo, peps_practica (A2), archivo_docs, maestra; y conciliacion_guiada (al principio)
 
 ## No se portan (cargas únicas por archivo al arrancar)
 - recuperar_clave.json, imagenes_productos.json, practica_clase.json, cargar_ejercicio.json, practica_kardex.json, practica_af.json,
