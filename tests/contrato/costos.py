@@ -3,12 +3,13 @@
 # con clave prueba-123; Postgres cargado desde esas mismas copias; `next start` en NEXT_URL con ARCHIVOS_DIR).
 import io, json, os, re, sqlite3, sys, urllib.request, http.cookiejar, uuid
 
+AQUI = os.path.dirname(os.path.abspath(__file__))
 CMP = os.environ.get('CMP_DIR', '/tmp/cmp')
 NEXT = os.environ.get('NEXT_URL', 'http://localhost:3100')
 sys.path.insert(0, CMP + '/taller_costos'); os.chdir(CMP + '/taller_costos')
 import app as costos  # noqa: E402
 
-TS = re.compile(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00$')
+TS = re.compile(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00$|^\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d)?$')
 
 def norm(x, k=None):
     if isinstance(x, dict):
@@ -58,14 +59,31 @@ class Next(Lado):
 
 F, N = Flask(), Next()
 fallas, total = 0, 0
-def comparar(nombre, m, ruta, datos=None, files=None, solo_estado=False, binario=False):
+def contenido_zip(data):
+    """Archivos de un .zip/.xlsx sin fechas internas; en el XML de Excel 4.0 y 4 son el mismo número."""
+    import zipfile
+    try: z = zipfile.ZipFile(io.BytesIO(data))
+    except Exception: return data
+    return {n: re.sub(rb'<v>(-?\d+)\.0</v>', rb'<v>\1</v>', z.read(n)) for n in sorted(z.namelist())}
+
+def texto_html(data):
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', data.decode('utf-8', 'replace'))).strip()
+
+def comparar(nombre, m, ruta, datos=None, files=None, solo_estado=False, binario=False, zip_=False, html=False, ruta_next=None):
     global fallas, total
-    a, b = F.req(m, ruta, datos, files), N.req(m, ruta, datos, files)
+    a, b = F.req(m, ruta, datos, files), N.req(m, ruta_next or ruta, datos, files)
     total += 1
-    if binario: ok = a[0] == b[0] and a[3] == b[3]
+    if zip_: ok = a[0] == b[0] and contenido_zip(a[3]) == contenido_zip(b[3])
+    elif html: ok = a[0] == b[0] and texto_html(a[3]) == texto_html(b[3])
+    elif binario: ok = a[0] == b[0] and a[3] == b[3]
     elif solo_estado or (a[0] >= 400 and (a[1] is None)): ok = a[0] == b[0]
     else: ok = a[0] == b[0] and norm(a[1]) == norm(b[1])
-    if not ok:
+    if not ok and (zip_ or html):
+        fallas += 1
+        ta, tb = (texto_html(a[3]), texto_html(b[3])) if html else (repr(contenido_zip(a[3]))[:4000], repr(contenido_zip(b[3]))[:4000])
+        i = next((k for k in range(min(len(ta), len(tb))) if ta[k] != tb[k]), min(len(ta), len(tb)))
+        print(f'DIFF {nombre}: {m} {ruta}  flask={a[0]} next={b[0]}\n   flask …{ta[max(0,i-200):i+200]}\n   next  …{tb[max(0,i-200):i+200]}')
+    elif not ok:
         fallas += 1
         da, db_ = json.dumps(norm(a[1]), ensure_ascii=False, sort_keys=True), json.dumps(norm(b[1]), ensure_ascii=False, sort_keys=True)
         i = next((k for k in range(min(len(da), len(db_))) if da[k] != db_[k]), min(len(da), len(db_)))
@@ -163,4 +181,5 @@ comparar('clave temporal nuevo', 'GET', '/api/clave_temporal')
 comparar('cambiar temporal', 'POST', '/api/clave_temporal', {'nueva': 'otra-1'})
 comparar('clave temporal después', 'GET', '/api/clave_temporal')
 comparar('devoluciones del nuevo', 'GET', '/api/devoluciones')
+exec(open(os.path.join(AQUI, 'costos_modulos.py'), encoding='utf-8').read())
 print(f'COMPARACIONES {total}  FALLAS {fallas}')

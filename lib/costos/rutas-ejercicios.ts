@@ -270,7 +270,7 @@ app.put('/api/ejercicios/<int:eid>/respuestas', async (c) => {
     await log(c, e.company_id, 'cuadró todos sus cálculos', e.titulo, eid);
   }
   return { ok: true, avance: await avanceEjercicio(eid, e.company_id) };
-});
+}, 'guardar_respuestas');
 
 app.put('/api/ejercicios/<int:eid>/conteos', async (c) => {
   await instructor(c);
@@ -328,7 +328,7 @@ export async function revisionDatos() {
       return { id: e.id, tipo: e.tipo, titulo: e.titulo, data, curso_ref: data.curso_ref ?? null, updated_at: e.updated_at };
     });
     const ids = exs.length ? exs.map((x) => x.id) : [-1];
-    const resp = (await db.all(`SELECT exercise_id, user_id, data, updated_at FROM respuestas WHERE exercise_id IN (${ids.map(() => '?').join(',')})`, ...ids))
+    const resp = (await db.all(`SELECT exercise_id, user_id, data, updated_at FROM respuestas WHERE exercise_id IN (${ids.map(() => '?').join(',')}) ORDER BY exercise_id, user_id`, ...ids))
       .map((r) => ({ ...r, data: pyLoads(r.data || '{}', {}) }));
     emps.push({ id: cid, nombre: co.nombre, grupo: co.grupo, producto: co.producto, aprendices: await aprendices(cid), ejercicios: exs, respuestas: resp, claves: await clavesDe(cid) });
   }
