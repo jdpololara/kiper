@@ -251,5 +251,26 @@ export function rutasActivosEdicion(A: Activos) {
     return { correctas: ok, total: items.length, items, cuadro: items.length > 0 && ok === items.length };
   };
 
+  // ---------------------------------------------------------------- v1.69: un punto de la clave puede traer "otros" valores aceptados
+  const compararV244 = A.comparar;
+  A.comparar = async (c: Ctx | null, ej: Row, libroId: number | null, conClave = false) => {
+    const r = await compararV244(c, ej, libroId, conClave);
+    const cj = jl(ej.clave_json || 'null', null) as Row | null;
+    const pts: Row = (cj && typeof cj === 'object' && cj.puntos) || {};
+    if (!Object.values(pts).some((p) => p && typeof p === 'object' && Array.isArray(p.otros) && p.otros.length)) return r;
+    const items: Row[] = r.items || [];
+    for (const it of items) {
+      const p = pts[it.clave];
+      if (p && !it.ok && it.mio && (p.otros || []).some((o: unknown) => Math.abs(Number(o) - Number(it.mio)) <= 1)) {
+        it.ok = true;
+        it.otro_valor = true;
+      }
+    }
+    const ok = items.filter((i) => i.ok).length;
+    r.correctas = ok;
+    r.cuadro = items.length > 0 && ok === items.length;
+    return r;
+  };
+
   Object.assign(A, { reescribirLineas, rehacerDep, inferirCompra, afBuscar });
 }
