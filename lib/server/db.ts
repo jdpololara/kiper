@@ -117,3 +117,29 @@ export async function enTaller<T>(taller: Taller, fn: () => Promise<T>, lockId?:
     return fn();
   }, lockId);
 }
+
+let nSavepoint = 0;
+/**
+ * `try: … except Exception: pass` de Python para consultas: si fn falla, deshace solo lo de fn (SAVEPOINT) y devuelve
+ * `porDefecto`. En Postgres un error deja la transacción abortada; sin esto, una consulta que Flask ignoraba tumbaría
+ * toda la petición.
+ */
+export async function intentar<T>(fn: () => Promise<T>, porDefecto: T): Promise<T> {
+  if (!als.getStore()) {
+    try {
+      return await fn();
+    } catch {
+      return porDefecto;
+    }
+  }
+  const sp = `sp_${++nSavepoint}`;
+  await db.run(`SAVEPOINT ${sp}`);
+  try {
+    const out = await fn();
+    await db.run(`RELEASE SAVEPOINT ${sp}`);
+    return out;
+  } catch {
+    await db.run(`ROLLBACK TO SAVEPOINT ${sp}`);
+    return porDefecto;
+  }
+}

@@ -1,0 +1,41 @@
+/* Reportes y catálogo PUC (compartido Activos I y II) */
+.rep-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.rep-buscar{max-width:280px}
+.rep-h2{font-size:17px;margin:18px 0 10px}
+.rep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.rep-catc,.rep-card{display:block;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:16px;text-decoration:none;color:var(--texto);box-shadow:var(--sombra);transition:border-color .15s,transform .15s}
+.rep-catc:hover,.rep-card:hover{border-color:var(--verde);transform:translateY(-1px)}
+.rep-cat-t{font-size:16px;font-weight:600;margin:12px 0 2px}
+.rep-card{padding:0;overflow:hidden}
+.rep-card-top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--borde)}
+.rep-ico{display:grid;place-items:center;width:32px;height:26px;border-radius:7px}
+.rep-card-t{font-weight:600;padding:10px 12px 2px}
+.rep-card-d{font-size:13px;color:var(--suave);padding:0 12px 12px;line-height:1.35}
+.rep-star{background:none;border:0;cursor:pointer;font-size:19px;color:#c7ced6;line-height:1;padding:2px 4px}
+.rep-star.on{color:#f59e0b}
+.rep-barra .campos{margin-bottom:8px}
+.rep-botones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rep-filtros{align-items:center}
+.rep-hoja.doc-imp{max-width:none;padding:20px}
+.rep-hcab{display:flex;gap:16px;align-items:center;justify-content:space-between;border-bottom:2px solid var(--verde);padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap}
+.rep-hcab>div:first-of-type{flex:1;min-width:180px}
+.rep-logo{max-height:52px;max-width:140px;object-fit:contain}
+.rep-emp{font-weight:800;font-size:17px}
+.rep-htit{text-align:right}
+.rep-tit{font-size:18px;font-weight:800;color:var(--verde-o)}
+.rep-tabla{font-size:13.5px}
+.rep-tabla td.n,.rep-tabla th.n{white-space:nowrap}
+.rep-tabla td.neg{color:var(--rojo)}
+.rep-tabla tr.rep-b td{font-weight:700}
+.rep-tabla tr.rep-sec td{background:var(--verde-c);color:var(--verde-o);font-weight:700}
+.rep-tabla tr.rep-tot td{border-top:2px solid var(--texto);font-weight:800}
+.rep-tabla tr.rep-sep td{border-top:2px solid var(--borde)}
+.rep-nota{margin:10px 0 0}
+.rep-graf{display:flex;align-items:flex-end;height:140px;gap:2px;margin:6px 0 14px;padding:6px;border:1px solid var(--borde);border-radius:8px;background:#fafbfc}
+.rep-barra-g{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.rep-col{width:70%;max-width:38px;background:var(--verde);border-radius:4px 4px 0 0}
+.rep-barra-g span{font-size:10px;color:var(--suave);margin-top:3px}
+@media (max-width:700px){.rep-htit{text-align:left}.rep-buscar{max-width:none;width:100%}.rep-grid{grid-template-columns:1fr 1fr}}
+@media print{body.imprimiendo .rep-hoja{font-size:11px}body.imprimiendo .rep-tabla{font-size:10.5px}body.imprimiendo .rep-tabla th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.imprimiendo .rep-tabla tr.rep-sec td{background:#eef6f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.imprimiendo .rep-tabla tr{break-inside:avoid}body.imprimiendo .rep-tabla thead{display:table-header-group}
+  body.imprimiendo .rep-col{background:#555!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
