@@ -18,12 +18,18 @@ Cómo se porta (igual que Costos):
    devoluciones, firmas_taller, maestra, sencillo, archivo_docs, extracto_archivo, a2_curso, conciliacion_guiada…).
 
 ## Avance de activos2_app.py (líneas)
-- [ ] 1-900 base: constantes, sesión, permisos, libros de cada integrante, prácticas
-- [ ] 900-1060 autenticación, estado
-- [ ] 1060-1612 empresas, usuarios, maestros, saldos iniciales, borrar maestros
-- [ ] 1612-1960 documentos y asientos, asientos del aprendiz, marca de agua
+- [x] 1-900 base: constantes, sesión, permisos, libros de cada integrante, prácticas → `lib/activos/base.ts`, `constantes.ts`
+- [x] 900-1060 autenticación, estado → `rutas-empresas.ts` (falta el taller guiado de conciliación: módulo, PR B)
+- [x] 1060-1612 empresas, usuarios, maestros, saldos iniciales, borrar maestros → `rutas-empresas.ts` (+ registro con código, impresión, logo y datos de facturas como funciones)
+- [x] 1612-2131 documentos y asientos, asientos del aprendiz, marca de agua, utilidades y kárdex → `documentos.ts` (+ asegurar_cuenta de reportes.py)
 - [ ] 1958-3631 kárdex, POS, turnos, arqueos, caja virtual, trampas, imágenes, modo corrección
 - [ ] 3631-4656 informes, bancos/extractos/conciliación, registro, impresión, logo, datos de facturas, ejemplo
 - [ ] 4656-5317 ejercicios con clave, práctica arqueo y conciliación
 - [ ] 5317-6503 devoluciones, ajustes de inventario, activos fijos, kárdex, caso, clave AF, reportes, listas
 - [ ] 6503-7044 caja del día, evaluación, instalación de módulos
+
+## Pendientes que ya se ven
+- Funciones usadas que aún no existen en A: avanceGrupo, cargarCaso, crearEmpresaEjemplo (y las de secciones siguientes).
+- Página `/`: `lib/activos/pagina.ts` (generada de index.html); los módulos firmas, maestra, sencillo y archivo_docs le agregan cosas.
+- Frontend estático copiado a public/activos/static y public/activos2/static.
+- Quitar la redirección temporal /activos/sso en next.config.ts cuando esté portal_sso.

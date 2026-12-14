@@ -1,0 +1,23 @@
+/**
+ * Activos I y Activos II: el mismo programa (activos_app.py) con dos instancias, cada una con su schema, cookie y base.
+ * Las rutas se registran en el orden de activos2_app.py (ver docs/progreso-activos.md).
+ */
+import { crearBase, type Activos, type TallerActivos } from './base';
+import { rutasDocumentos } from './documentos';
+import { INDEX_HTML } from './pagina';
+import { rutasEmpresas } from './rutas-empresas';
+
+function crearActivos(taller: TallerActivos): Activos {
+  const A = crearBase(taller) as Activos;
+  A.app.get('/', () => new Response(
+    INDEX_HTML.replaceAll('__BASE__', A.BASE).replaceAll('__V__', A.VERSION).replaceAll('Taller Activos I<', `Taller ${A.NOMBRE_TALLER}<`)
+      .replaceAll('%3EA1%3C', A.ES_A2 ? '%3EA2%3C' : '%3EA1%3C').replace('<head>', `<head><script>window.TALLER="${A.taller}";</script>`),
+    { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
+  ), 'index');
+  rutasDocumentos(A);
+  rutasEmpresas(A);
+  return A;
+}
+
+export const activos1 = crearActivos('activos1');
+export const activos2 = crearActivos('activos2');
