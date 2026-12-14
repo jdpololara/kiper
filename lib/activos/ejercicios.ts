@@ -166,7 +166,7 @@ export function rutasEjercicios(A: Activos) {
   async function avanceEjercicio(c: Ctx | null, ej: Row, grupo: number) {
     const ints = [];
     for (const u of await A.aprendicesEmpresa(grupo)) {
-      const r = await comparar(c, ej, await A.libroDe(grupo, u.id, false, ej.id));
+      const r = await A.comparar(c, ej, await A.libroDe(grupo, u.id, false, ej.id));
       ints.push({ id: u.id, nombre: u.nombre || u.username, correctas: r.correctas, total: r.total, cuadro: r.cuadro ?? false, faltan: faltanCortas(r) });
     }
     return { integrantes: ints, cuadraron: ints.filter((x) => x.cuadro).length, completo: ints.length > 0 && ints.every((x) => x.cuadro), sin_clave: !(ej.clave_id || ej.clave_json) };
@@ -184,7 +184,7 @@ export function rutasEjercicios(A: Activos) {
       if (grupo) {
         x.avance = await avanceEjercicio(c, ej, grupo);
         if (!ins) {
-          const r = await comparar(c, ej, await A.libroDe(grupo, u.id, false, ej.id));
+          const r = await A.comparar(c, ej, await A.libroDe(grupo, u.id, false, ej.id));
           x.mio = { correctas: r.correctas, total: r.total, cuadro: r.cuadro ?? false };
         }
       }
@@ -222,7 +222,7 @@ export function rutasEjercicios(A: Activos) {
       }
       libro = uid ? await A.libroDe(grupo, uid, false, ej.id) : (await A.libroDe(grupo, u.id, false, ej.id)) || e.id;
     } else [uid, libro] = [u.id, await A.libroDe(grupo, u.id, false, ej.id)];
-    const r = await comparar(c, ej, libro, ins);
+    const r = await A.comparar(c, ej, libro, ins);
     return { id: ej.id, titulo: ej.titulo, hasta: ej.hasta, usuario_id: uid, resultado: r, avance: await avanceEjercicio(c, ej, grupo) };
   }, 'api_ejercicio');
 
@@ -406,7 +406,7 @@ export function rutasEjercicios(A: Activos) {
         for (const ej of exs) {
           const lp = await A.libroDe(e.id, u.id, false, ej.id);
           libro = libro || !!lp;
-          const r = await comparar(c, ej, lp);
+          const r = await A.comparar(c, ej, lp);
           res[ej.id] = { correctas: r.correctas, total: r.total, cuadro: r.cuadro ?? false, sin_clave: r.sin_clave ?? false, faltan: faltanCortas(r), empezo: !!lp };
         }
         const conc = await conciliacionesDe(e.id, u.id);
@@ -431,7 +431,7 @@ export function rutasEjercicios(A: Activos) {
     const exs = [];
     for (const ej of await A.ejerciciosDe(c, grupo, false)) {
       const lp = await A.libroDe(grupo, uid, false, ej.id);
-      const r = await comparar(c, ej, lp, true);
+      const r = await A.comparar(c, ej, lp, true);
       r.empezo = !!lp;
       let docs = null;
       if (ej.clave_id && !ej.clave_json) {

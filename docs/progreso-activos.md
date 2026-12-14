@@ -24,9 +24,14 @@ Cómo se porta (igual que Costos):
 - [x] 1612-2131 documentos y asientos, asientos del aprendiz, marca de agua, utilidades y kárdex → `documentos.ts` (+ asegurar_cuenta de reportes.py)
 - [x] 1958-3631 kárdex, POS, turnos, arqueos, caja virtual, trampas, imágenes, registro de documentos, modo corrección → `pos.ts`, `caja.ts`, `operaciones.ts`
 - [x] 3631-4656 informes, bancos/extractos/conciliación, registro, impresión, logo, datos de facturas, ejemplo → `informes.ts`, `bancos.ts`, `empresa.ts` (registro/unirme en `rutas-empresas.ts`)
-- [ ] 4656-5317 ejercicios con clave, práctica arqueo y conciliación
-- [ ] 5317-6503 devoluciones, ajustes de inventario, activos fijos, kárdex, caso, clave AF, reportes, listas
+- [x] 4656-5317 ejercicios con clave y revisión → `ejercicios.ts` (5141-5317 son cargas únicas por archivo JSON al arrancar: no aplican en Vercel)
+- [x] 5317-6445 devoluciones, ajustes, activos fijos, kárdex, estados, caso, editar activo, clave AF → `devoluciones.ts`, `activos-fijos.ts`, `inventario.ts`, `activos-edicion.ts`
+- [ ] 6445 reportes.py (módulo instalado dentro del archivo principal)
 - [ ] 6503-7044 caja del día, evaluación, instalación de módulos
+
+## No se portan (cargas únicas por archivo al arrancar)
+- recuperar_clave.json, imagenes_productos.json, practica_clase.json, cargar_ejercicio.json, practica_kardex.json, practica_af.json,
+  borrar_practicas.json, _migrar_hora_colombia, _respaldo_antes_v3: corrieron una vez en PythonAnywhere; sus datos ya están en la base.
 
 ## Pendientes que ya se ven
 - Funciones usadas que aún no existen en A: avanceGrupo, cargarCaso, crearEmpresaEjemplo, registrarDevolucion, registrarAjuste (y las de secciones siguientes).
