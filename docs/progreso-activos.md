@@ -23,7 +23,7 @@ Cómo se porta (igual que Costos):
 - [x] 1060-1612 empresas, usuarios, maestros, saldos iniciales, borrar maestros → `rutas-empresas.ts` (+ registro con código, impresión, logo y datos de facturas como funciones)
 - [x] 1612-2131 documentos y asientos, asientos del aprendiz, marca de agua, utilidades y kárdex → `documentos.ts` (+ asegurar_cuenta de reportes.py)
 - [x] 1958-3631 kárdex, POS, turnos, arqueos, caja virtual, trampas, imágenes, registro de documentos, modo corrección → `pos.ts`, `caja.ts`, `operaciones.ts`
-- [ ] 3631-4656 informes, bancos/extractos/conciliación, registro, impresión, logo, datos de facturas, ejemplo
+- [x] 3631-4656 informes, bancos/extractos/conciliación, registro, impresión, logo, datos de facturas, ejemplo → `informes.ts`, `bancos.ts`, `empresa.ts` (registro/unirme en `rutas-empresas.ts`)
 - [ ] 4656-5317 ejercicios con clave, práctica arqueo y conciliación
 - [ ] 5317-6503 devoluciones, ajustes de inventario, activos fijos, kárdex, caso, clave AF, reportes, listas
 - [ ] 6503-7044 caja del día, evaluación, instalación de módulos

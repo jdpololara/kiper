@@ -123,8 +123,8 @@ export function rutasBancos(A: Activos) {
         par.set(l.id, mejor.id);
       }
     }
-    const tl = libro.map((r) => ({ ...r, ok: par.has(r.id) }));
-    const te = ext.map((r) => ({ ...r, ok: usados.has(r.id), cta: r.error ? 'error' : 'x' }));
+    const tl = libro.map((r): Row => ({ ...r, ok: par.has(r.id) }));
+    const te = ext.map((r): Row => ({ ...r, ok: usados.has(r.id), cta: r.error ? 'error' : 'x' }));
     const calc = calcular({ libroIni, extIni, libro: tl, ext: te });
     const clase: Row = {};
     for (const r of tl) if (!r.ok) clase[`l${r.id}`] = r.deb > 0 ? 'transito' : 'pendiente';
