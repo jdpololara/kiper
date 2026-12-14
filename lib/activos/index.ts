@@ -12,6 +12,7 @@ import { rutasOperaciones } from './operaciones';
 import { rutasInformes } from './informes';
 import { rutasBancos } from './bancos';
 import { rutasEmpresa } from './empresa';
+import { rutasEjercicios } from './ejercicios';
 
 function crearActivos(taller: TallerActivos): Activos {
   const A = crearBase(taller) as Activos;
@@ -28,6 +29,7 @@ function crearActivos(taller: TallerActivos): Activos {
   rutasInformes(A);
   rutasBancos(A);
   rutasEmpresa(A);
+  rutasEjercicios(A);
   return A;
 }
 
