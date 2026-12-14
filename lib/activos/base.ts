@@ -395,7 +395,7 @@ export function crearBase(taller: TallerActivos) {
   });
 
   return {
-    taller, ES_A2, BASE, NOMBRE_TALLER: ES_A2 ? 'Activos II' : 'Activos I', VERSION: '3.0', app, CT, PUC: PUC[taller],
+    taller, ES_A2, BASE, NOMBRE_TALLER: ES_A2 ? 'Activos II' : 'Activos I', VERSION: '3.6', app, CT, PUC: PUC[taller],
     usuario, yo, login, instructor, corrigiendo, correctorNombre, puedeCorregir, permisos, exige,
     gid, fichaActual, fichaDeEmpresa, vaciarLibro, clonarLibro, libroDe, basePractica, llenarPractica, resincronizarPracticas,
     libroEnBlanco, resincronizarLibros, infoLibro, asegurarAdmin, bancoExt, bancoEnLibro, trabajador, ejerciciosDe, eidSesion, empresaActual,

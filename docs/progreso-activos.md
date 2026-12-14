@@ -42,3 +42,9 @@ Cómo se porta (igual que Costos):
 - Página `/`: `lib/activos/pagina.ts` (generada de index.html); los módulos firmas, maestra, sencillo y archivo_docs le agregan cosas.
 - Frontend estático copiado a public/activos/static y public/activos2/static.
 - Quitar la redirección temporal /activos/sso en next.config.ts cuando esté portal_sso.
+
+
+## Prueba de contrato del núcleo (13 dic 2026)
+- `TALLER=activos2|activos1 python3 tests/contrato/activos.py` (casos en `activos_casos.py`): 164 comparaciones, 0 fallas en los dos talleres.
+- Los ids no coinciden entre Flask y Next (los contadores de Postgres avanzan distinto), así que la prueba lleva un `Par(flask, next)` por cada id y los normaliza en las respuestas.
+- `/activos/` → `/activos` (308) es igual que en Costos; la página usa `<base href>` y no se afecta.
