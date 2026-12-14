@@ -1,0 +1,888 @@
+{
+ "curso": "Costos II · SENA",
+ "fuente": "Costos_II_Sesiones_1a3_Datos_y_Resultados.xlsx",
+ "empresas": [
+  {
+   "num": 1,
+   "nombre": "Heladería artesanal",
+   "producto": "Paleta de fruta",
+   "descripcion": "Pulpeado y mezcla → Congelado y empaque. Servicio para el ABC: Carrito de helados para eventos.",
+   "data": {
+    "general": {
+     "empresa": "Heladería artesanal",
+     "producto": "Paleta de fruta",
+     "unidad": "paleta",
+     "produccion": 15000,
+     "precio": 3000,
+     "depto1": "Pulpeado y mezcla",
+     "depto2": "Congelado y empaque",
+     "operarios": 3,
+     "salario": 1800000,
+     "factor": 0.52,
+     "servicio": "Carrito de helados para eventos"
+    },
+    "mp": [
+     {
+      "nombre": "Pulpa de fruta",
+      "um": "kg",
+      "cant": 0.06,
+      "precio": 8000,
+      "depto": 1
+     },
+     {
+      "nombre": "Azúcar",
+      "um": "kg",
+      "cant": 0.015,
+      "precio": 4200,
+      "depto": 1
+     },
+     {
+      "nombre": "Leche",
+      "um": "litro",
+      "cant": 0.04,
+      "precio": 3800,
+      "depto": 1
+     },
+     {
+      "nombre": "Palito y empaque",
+      "um": "unidad",
+      "cant": 1,
+      "precio": 120,
+      "depto": 2
+     }
+    ],
+    "cif": [
+     {
+      "nombre": "Arriendo de la planta",
+      "valor": 1200000,
+      "d1": 600000
+     },
+     {
+      "nombre": "Energía de congeladores",
+      "valor": 1100000,
+      "d1": 0
+     },
+     {
+      "nombre": "Depreciación de congeladores",
+      "valor": 400000,
+      "d1": 0
+     },
+     {
+      "nombre": "Estabilizantes",
+      "valor": 150000,
+      "d1": 150000
+     },
+     {
+      "nombre": "Aseo",
+      "valor": 120000,
+      "d1": 60000
+     }
+    ],
+    "op_d1": 2,
+    "cantidades": {
+     "iniciadas": 15000,
+     "if_d1": 600,
+     "if_d2": 450
+    },
+    "manual": {},
+    "notas": {}
+   },
+   "control": {
+    "d1": 16707000,
+    "d2": 6696000,
+    "cu": 1560.2
+   }
+  },
+  {
+   "num": 2,
+   "nombre": "Tostadora de café",
+   "producto": "Café tostado y molido 500 g",
+   "descripcion": "Tostión → Molienda y empaque. Servicio para el ABC: Catas y cursos de barismo.",
+   "data": {
+    "general": {
+     "empresa": "Tostadora de café",
+     "producto": "Café tostado y molido 500 g",
+     "unidad": "bolsa",
+     "produccion": 2000,
+     "precio": 28000,
+     "depto1": "Tostión",
+     "depto2": "Molienda y empaque",
+     "operarios": 2,
+     "salario": 1800000,
+     "factor": 0.52,
+     "servicio": "Catas y cursos de barismo"
+    },
+    "mp": [
+     {
+      "nombre": "Café pergamino seco",
+      "um": "kg",
+      "cant": 0.65,
+      "precio": 18000,
+      "depto": 1
+     },
+     {
+      "nombre": "Bolsa con válvula",
+      "um": "unidad",
+      "cant": 1,
+      "precio": 1800,
+      "depto": 2
+     },
+     {
+      "nombre": "Etiqueta",
+      "um": "unidad",
+      "cant": 1,
+      "precio": 300,
+      "depto": 2
+     }
+    ],
+    "cif": [
+     {
+      "nombre": "Arriendo de la planta",
+      "valor": 1000000,
+      "d1": 500000
+     },
+     {
+      "nombre": "Gas de la tostadora",
+      "valor": 600000,
+      "d1": 600000
+     },
+     {
+      "nombre": "Energía",
+      "valor": 400000,
+      "d1": 200000
+     },
+     {
+      "nombre": "Depreciación tostadora y molino",
+      "valor": 700000,
+      "d1": 350000
+     },
+     {
+      "nombre": "Mantenimiento",
+      "valor": 200000,
+      "d1": 100000
+     }
+    ],
+    "op_d1": 1,
+    "cantidades": {
+     "iniciadas": 2000,
+     "if_d1": 80,
+     "if_d2": 60
+    },
+    "manual": {},
+    "notas": {}
+   },
+   "control": {
+    "d1": 27886000,
+    "d2": 8086000,
+    "cu": 17986
+   }
+  },
+  {
+   "num": 3,
+   "nombre": "Jabones artesanales",
+   "producto": "Jabón en barra 120 g",
+   "descripcion": "Saponificación → Curado y empaque. Servicio para el ABC: Lavado de tapetes y muebles.",
+   "data": {
+    "general": {
+     "empresa": "Jabones artesanales",
+     "producto": "Jabón en barra 120 g",
+     "unidad": "jabón",
+     "produccion": 10000,
+     "precio": 6000,
+     "depto1": "Saponificación",
+     "depto2": "Curado y empaque",
+     "operarios": 2,
+     "salario": 1800000,
+     "factor": 0.52,
+     "servicio": "Lavado de tapetes y muebles"
+    },
+    "mp": [
+     {
+      "nombre": "Aceite vegetal",
+      "um": "litro",
+      "cant": 0.09,
+      "precio": 9000,
+      "depto": 1
+     },
+     {
+      "nombre": "Soda cáustica",
+      "um": "kg",
+      "cant": 0.015,
+      "precio": 8000,
+      "depto": 1
+     },
+     {
+      "nombre": "Esencia",
+      "um": "litro",
+      "cant": 0.003,
+      "precio": 60000,
+      "depto": 1
+     },
+     {
+      "nombre": "Caja de empaque",
+      "um": "unidad",
+      "cant": 1,
+      "precio": 350,
+      "depto": 2
+     }
+    ],
+    "cif": [
+     {
+      "nombre": "Arriendo de la planta",
+      "valor": 900000,
+      "d1": 450000
+     },
+     {
+      "nombre": "Energía",
+      "valor": 300000,
+      "d1": 300000
+     },
+     {
+      "nombre": "Depreciación de moldes",
+      "valor": 200000,
+      "d1": 0
+     },
+     {
+      "nombre": "Elementos de protección",
+      "valor": 150000,
+      "d1": 150000
+     },
+     {
+      "nombre": "Agua",
+      "valor": 120000,
+      "d1": 60000
+     }
+    ],
+    "op_d1": 1,
+    "cantidades": {
+     "iniciadas": 10000,
+     "if_d1": 400,
+     "if_d2": 300
+    },
+    "manual": {},
+    "notas": {}
+   },
+   "control": {
+    "d1": 14796000,
+    "d2": 6946000,
+    "cu": 2174.2
+   }
+  },
+  {
+   "num": 4,
+   "nombre": "Arepas congeladas",
+   "producto": "Paquete de 5 arepas",
+   "descripcion": "Cocción y molienda → Armado, congelado y empaque. Servicio para el ABC: Atención y fritura en eventos.",
+   "data": {
+    "general": {
+     "empresa": "Arepas congeladas",
+     "producto": "Paquete de 5 arepas",
+     "unidad": "paquete",
+     "produccion": 8000,
+     "precio": 7500,
+     "depto1": "Cocción y molienda",
+     "depto2": "Armado, congelado y empaque",
+     "operarios": 4,
+     "salario": 1800000,
+     "factor": 0.52,
+     "servicio": "Atención y fritura en eventos"
+    },
+    "mp": [
+     {
+      "nombre": "Maíz",
+      "um": "kg",
+      "cant": 0.5,
+      "precio": 3200,
+      "depto": 1
+     },
+     {
+      "nombre": "Mantequilla",
+      "um": "kg",
+      "cant": 0.02,
+      "precio": 18000,
+      "depto": 2
+     },
+     {
+      "nombre": "Bolsa",
+      "um": "unidad",
+      "cant": 1,
+      "precio": 200,
+      "depto": 2
+     }
+    ],
+    "cif": [
+     {
+      "nombre": "Arriendo de la planta",
+      "valor": 1500000,
+      "d1": 750000
+     },
+     {
+      "nombre": "Gas",
+      "valor": 800000,
+      "d1": 800000
+     },
+     {
+      "nombre": "Energía de congelación",
+      "valor": 1000000,
+      "d1": 0
+     },
+     {
+      "nombre": "Depreciación del molino",
+      "valor": 500000,
+      "d1": 500000
+     },
+     {
+      "nombre": "Sal y aseo",
+      "valor": 200000,
+      "d1": 100000
+     }
+    ],
+    "op_d1": 2,
+    "cantidades": {
+     "iniciadas": 8000,
+     "if_d1": 320,
+     "if_d2": 240
+    },
+    "manual": {},
+    "notas": {}
+   },
+   "control": {
+    "d1": 20422000,
+    "d2": 11802000,
+    "cu": 4028
+   }
+  },
+  {
+   "num": 5,
+   "nombre": "Chocolate de mesa",
+   "producto": "Libra de chocolate (500 g)",
+   "descripcion": "Tostado y molienda del cacao → Moldeo y empaque. Servicio para el ABC: Talleres «del cacao a la taza».",
+   "data": {
+    "general": {
+     "empresa": "Chocolate de mesa",
+     "producto": "Libra de chocolate (500 g)",
+     "unidad": "libra",
+     "produccion": 3000,
+     "precio": 12000,
+     "depto1": "Tostado y molienda del cacao",
+     "depto2": "Moldeo y empaque",
+     "operarios": 3,
+     "salario": 1800000,
+     "factor": 0.52,
+     "servicio": "Talleres «del cacao a la taza»"
+    },
+    "mp": [
+     {
+      "nombre": "Cacao en grano",
+      "um": "kg",
+      "cant": 0.25,
+      "precio": 16000,
+      "depto": 1
+     },
+     {
+      "nombre": "Azúcar",
+      "um": "kg",
+      "cant": 0.2,
+      "precio": 4200,
+      "depto": 2
+     },
+     {
+      "nombre": "Canela",
+      "um": "kg",
+      "cant": 0.002,
+      "precio": 60000,
+      "depto": 2
+     },
+     {
+      "nombre": "Empaque",
+      "um": "unidad",
+      "cant": 1,
+      "precio": 300,
+      "depto": 2
+     }
+    ],
+    "cif": [
+     {
+      "nombre": "Arriendo de la planta",
+      "valor": 1200000,
+      "d1": 600000
+     },
+     {
+      "nombre": "Energía del molino",
+      "valor": 700000,
+      "d1": 700000
+     },
+     {
+      "nombre": "Gas del tostador",
+      "valor": 400000,
+      "d1": 400000
+     },
+     {
+      "nombre": "Depreciación del molino",
+      "valor": 500000,
+      "d1": 500000
+     },
+     {
+      "nombre": "Aseo",
+      "valor": 120000,
+      "d1": 60000
+     }
+    ],
+    "op_d1": 2,
+    "cantidades": {
+     "iniciadas": 3000,
+     "if_d1": 120,
+     "if_d2": 90
+    },
+    "manual": {},
+    "notas": {}
+   },
+   "control": {
+    "d1": 19732000,
+    "d2": 7176000,
+    "cu": 8969.33333333333
+   }
+  },
+  {
+   "num": 6,
+   "nombre": "Yogur artesanal",
+   "producto": "Yogur de fruta 1 litro",
+   "descripcion": "Pasteurización y fermentación → Saborizado y envasado. Servicio para el ABC: Refrigerios para colegios y empresas.",
+   "data": {
+    "general": {
+     "empresa": "Yogur artesanal",
+     "producto": "Yogur de fruta 1 litro",
+     "unidad": "botella",
+     "produccion": 4000,
+     "precio": 11000,
+     "depto1": "Pasteurización y fermentación",
+     "depto2": "Saborizado y envasado",
+     "operarios": 3,
+     "salario": 1800000,
+     "factor": 0.52,
+     "servicio": "Refrigerios para colegios y empresas"
+    },
+    "mp": [
+     {
+      "nombre": "Leche",
+      "um": "litro",
+      "cant": 1,
+      "precio": 3800,
+      "depto": 1
+     },
+     {
+      "nombre": "Azúcar",
+      "um": "kg",
+      "cant": 0.08,
+      "precio": 4200,
+      "depto": 2
+     },
+     {
+      "nombre": "Mermelada de fruta",
+      "um": "kg",
+      "cant": 0.1,
+      "precio": 9000,
+      "depto": 2
+     },
+     {
+      "nombre": "Botella de 1 litro",
+      "um": "unidad",
+      "cant": 1,
+      "precio": 900,
+      "depto": 2
+     }
+    ],
+    "cif": [
+     {
+      "nombre": "Arriendo de la planta",
+      "valor": 1300000,
+      "d1": 650000
+     },
+     {
+      "nombre": "Energía de refrigeración",
+      "valor": 900000,
+      "d1": 0
+     },
+     {
+      "nombre": "Gas de la marmita",
+      "valor": 500000,
+      "d1": 500000
+     },
+     {
+      "nombre": "Cultivos lácteos",
+      "valor": 300000,
+      "d1": 300000
+     },
+     {
+      "nombre": "Depreciación de equipos",
+      "valor": 450000,
+      "d1": 225000
+     }
+    ],
+    "op_d1": 2,
+    "cantidades": {
+     "iniciadas": 4000,
+     "if_d1": 160,
+     "if_d2": 120
+    },
+    "manual": {},
+    "notas": {}
+   },
+   "control": {
+    "d1": 22347000,
+    "d2": 13055000,
+    "cu": 8850.5
+   }
+  },
+  {
+   "num": 7,
+   "nombre": "Bloques de concreto",
+   "producto": "Bloque N.° 5",
+   "descripcion": "Mezcla y moldeo → Curado y despacho. Servicio para el ABC: Transporte e instalación en obra.",
+   "data": {
+    "general": {
+     "empresa": "Bloques de concreto",
+     "producto": "Bloque N.° 5",
+     "unidad": "bloque",
+     "produccion": 20000,
+     "precio": 4500,
+     "depto1": "Mezcla y moldeo",
+     "depto2": "Curado y despacho",
+     "operarios": 4,
+     "salario": 1800000,
+     "factor": 0.52,
+     "servicio": "Transporte e instalación en obra"
+    },
+    "mp": [
+     {
+      "nombre": "Cemento",
+      "um": "bulto",
+      "cant": 0.04,
+      "precio": 32000,
+      "depto": 1
+     },
+     {
+      "nombre": "Arena",
+      "um": "m³",
+      "cant": 0.012,
+      "precio": 70000,
+      "depto": 1
+     },
+     {
+      "nombre": "Gravilla",
+      "um": "m³",
+      "cant": 0.008,
+      "precio": 90000,
+      "depto": 1
+     }
+    ],
+    "cif": [
+     {
+      "nombre": "Arriendo del patio",
+      "valor": 1500000,
+      "d1": 750000
+     },
+     {
+      "nombre": "Energía de la bloquera",
+      "valor": 800000,
+      "d1": 800000
+     },
+     {
+      "nombre": "Agua",
+      "valor": 400000,
+      "d1": 0
+     },
+     {
+      "nombre": "Depreciación de la bloquera",
+      "valor": 900000,
+      "d1": 900000
+     },
+     {
+      "nombre": "Mantenimiento",
+      "valor": 300000,
+      "d1": 150000
+     }
+    ],
+    "op_d1": 3,
+    "cantidades": {
+     "iniciadas": 20000,
+     "if_d1": 800,
+     "if_d2": 600
+    },
+    "manual": {},
+    "notas": {}
+   },
+   "control": {
+    "d1": 67608000,
+    "d2": 4036000,
+    "cu": 3582.2
+   }
+  },
+  {
+   "num": 8,
+   "nombre": "Velas aromáticas",
+   "producto": "Vela en vaso de vidrio",
+   "descripcion": "Fundido y aromatizado → Moldeo, enfriado y empaque. Servicio para el ABC: Talleres de velas y decoración de eventos.",
+   "data": {
+    "general": {
+     "empresa": "Velas aromáticas",
+     "producto": "Vela en vaso de vidrio",
+     "unidad": "vela",
+     "produccion": 3000,
+     "precio": 18000,
+     "depto1": "Fundido y aromatizado",
+     "depto2": "Moldeo, enfriado y empaque",
+     "operarios": 2,
+     "salario": 1800000,
+     "factor": 0.52,
+     "servicio": "Talleres de velas y decoración de eventos"
+    },
+    "mp": [
+     {
+      "nombre": "Cera de soya",
+      "um": "kg",
+      "cant": 0.2,
+      "precio": 14000,
+      "depto": 1
+     },
+     {
+      "nombre": "Esencia",
+      "um": "litro",
+      "cant": 0.01,
+      "precio": 60000,
+      "depto": 1
+     },
+     {
+      "nombre": "Mecha",
+      "um": "unidad",
+      "cant": 1,
+      "precio": 250,
+      "depto": 2
+     },
+     {
+      "nombre": "Vaso de vidrio",
+      "um": "unidad",
+      "cant": 1,
+      "precio": 2500,
+      "depto": 2
+     }
+    ],
+    "cif": [
+     {
+      "nombre": "Arriendo del taller",
+      "valor": 900000,
+      "d1": 450000
+     },
+     {
+      "nombre": "Gas",
+      "valor": 300000,
+      "d1": 300000
+     },
+     {
+      "nombre": "Energía",
+      "valor": 200000,
+      "d1": 100000
+     },
+     {
+      "nombre": "Depreciación de ollas y moldes",
+      "valor": 150000,
+      "d1": 75000
+     },
+     {
+      "nombre": "Colorantes",
+      "valor": 120000,
+      "d1": 60000
+     }
+    ],
+    "op_d1": 1,
+    "cantidades": {
+     "iniciadas": 3000,
+     "if_d1": 120,
+     "if_d2": 90
+    },
+    "manual": {},
+    "notas": {}
+   },
+   "control": {
+    "d1": 13921000,
+    "d2": 11671000,
+    "cu": 8530.66666666667
+   }
+  },
+  {
+   "num": 9,
+   "nombre": "Salsas artesanales",
+   "producto": "Frasco de salsa de ají 250 ml",
+   "descripcion": "Cocción → Licuado y envasado. Servicio para el ABC: Maquila de salsas para restaurantes.",
+   "data": {
+    "general": {
+     "empresa": "Salsas artesanales",
+     "producto": "Frasco de salsa de ají 250 ml",
+     "unidad": "frasco",
+     "produccion": 5000,
+     "precio": 9000,
+     "depto1": "Cocción",
+     "depto2": "Licuado y envasado",
+     "operarios": 3,
+     "salario": 1800000,
+     "factor": 0.52,
+     "servicio": "Maquila de salsas para restaurantes"
+    },
+    "mp": [
+     {
+      "nombre": "Tomate",
+      "um": "kg",
+      "cant": 0.4,
+      "precio": 3000,
+      "depto": 1
+     },
+     {
+      "nombre": "Ají y pimentón",
+      "um": "kg",
+      "cant": 0.05,
+      "precio": 8000,
+      "depto": 1
+     },
+     {
+      "nombre": "Vinagre",
+      "um": "litro",
+      "cant": 0.03,
+      "precio": 6000,
+      "depto": 1
+     },
+     {
+      "nombre": "Frasco de vidrio",
+      "um": "unidad",
+      "cant": 1,
+      "precio": 1300,
+      "depto": 2
+     }
+    ],
+    "cif": [
+     {
+      "nombre": "Arriendo de la planta",
+      "valor": 1100000,
+      "d1": 550000
+     },
+     {
+      "nombre": "Gas",
+      "valor": 600000,
+      "d1": 600000
+     },
+     {
+      "nombre": "Energía",
+      "valor": 300000,
+      "d1": 0
+     },
+     {
+      "nombre": "Depreciación de la marmita",
+      "valor": 400000,
+      "d1": 400000
+     },
+     {
+      "nombre": "Especias y sal",
+      "valor": 250000,
+      "d1": 250000
+     }
+    ],
+    "op_d1": 2,
+    "cantidades": {
+     "iniciadas": 5000,
+     "if_d1": 200,
+     "if_d2": 150
+    },
+    "manual": {},
+    "notas": {}
+   },
+   "control": {
+    "d1": 16172000,
+    "d2": 10086000,
+    "cu": 5251.6
+   }
+  },
+  {
+   "num": 10,
+   "nombre": "Snacks de plátano",
+   "producto": "Bolsa de platanitos 100 g",
+   "descripcion": "Pelado y corte → Fritura, sazonado y empaque. Servicio para el ABC: Surtido y reposición en tiendas escolares.",
+   "data": {
+    "general": {
+     "empresa": "Snacks de plátano",
+     "producto": "Bolsa de platanitos 100 g",
+     "unidad": "bolsa",
+     "produccion": 12000,
+     "precio": 3500,
+     "depto1": "Pelado y corte",
+     "depto2": "Fritura, sazonado y empaque",
+     "operarios": 4,
+     "salario": 1800000,
+     "factor": 0.52,
+     "servicio": "Surtido y reposición en tiendas escolares"
+    },
+    "mp": [
+     {
+      "nombre": "Plátano verde",
+      "um": "kg",
+      "cant": 0.25,
+      "precio": 2400,
+      "depto": 1
+     },
+     {
+      "nombre": "Aceite",
+      "um": "litro",
+      "cant": 0.03,
+      "precio": 9000,
+      "depto": 2
+     },
+     {
+      "nombre": "Bolsa metalizada",
+      "um": "unidad",
+      "cant": 1,
+      "precio": 250,
+      "depto": 2
+     }
+    ],
+    "cif": [
+     {
+      "nombre": "Arriendo de la planta",
+      "valor": 1200000,
+      "d1": 600000
+     },
+     {
+      "nombre": "Gas de la freidora",
+      "valor": 900000,
+      "d1": 0
+     },
+     {
+      "nombre": "Energía",
+      "valor": 300000,
+      "d1": 150000
+     },
+     {
+      "nombre": "Depreciación de la freidora",
+      "valor": 400000,
+      "d1": 0
+     },
+     {
+      "nombre": "Sal y sazonadores",
+      "valor": 200000,
+      "d1": 0
+     }
+    ],
+    "op_d1": 2,
+    "cantidades": {
+     "iniciadas": 12000,
+     "if_d1": 480,
+     "if_d2": 360
+    },
+    "manual": {},
+    "notas": {}
+   },
+   "control": {
+    "d1": 13422000,
+    "d2": 13962000,
+    "cu": 2282
+   }
+  }
+ ]
+}

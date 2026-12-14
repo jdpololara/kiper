@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Código Flask de referencia: solo lectura, no se mantiene.
     "legacy/**",
+    // Frontend de la app Flask copiado tal cual hasta pasarlo a React.
+    "public/**",
   ]),
 ]);
 
