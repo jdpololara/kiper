@@ -68,9 +68,16 @@ for (const [archivo, schema] of Object.entries(BASES)) {
         await cliente.query(`INSERT INTO ${destino} (${nombres.map(q).join(', ')}) OVERRIDING SYSTEM VALUE VALUES ${tuplas.join(', ')}`, valores);
       }
       // Las columnas identity siguen después del id más alto cargado.
+      // AUTOINCREMENT de SQLite nunca reutiliza ids: se respeta sqlite_sequence si es mayor que el máximo cargado.
       const pks = cols.filter((c) => c.pk);
       if (pks.length === 1 && /INT/i.test(pks[0].type)) {
-        await cliente.query(`SELECT setval(pg_get_serial_sequence($1, $2), coalesce(max(${q(pks[0].name)}), 1), max(${q(pks[0].name)}) IS NOT NULL) FROM ${destino}`, [destino, pks[0].name]);
+        let seq = 0;
+        try {
+          seq = Number((lite.prepare('SELECT seq FROM sqlite_sequence WHERE name = ?').get(t) as { seq?: number } | undefined)?.seq ?? 0);
+        } catch { /* la base no tiene tablas AUTOINCREMENT */ }
+        await cliente.query(
+          `SELECT setval(pg_get_serial_sequence($1, $2), greatest(coalesce(max(${q(pks[0].name)}), 0), $3::bigint, 1), greatest(coalesce(max(${q(pks[0].name)}), 0), $3::bigint) > 0) FROM ${destino}`,
+          [destino, pks[0].name, seq]);
       }
       const n = Number((await cliente.query(`SELECT count(*) FROM ${destino}`)).rows[0].count);
       if (n !== filas.length) throw new Error(`${destino}: se cargaron ${n} de ${filas.length} filas`);

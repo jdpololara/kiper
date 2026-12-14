@@ -1,0 +1,127 @@
+/**
+ * Enrutador mínimo con la forma de Flask para portar los talleres ruta por ruta:
+ *   app.get('/api/empresas/<int:cid>', async (c) => ...)
+ * - Una transacción por petición con search_path en el schema del taller. Como en Flask (que solo guarda con
+ *   commit()), si la respuesta es un error (>= 400) se deshace todo lo escrito en esa petición.
+ * - Sesión en cookie propia del taller (c.sesion), como la sesión de Flask.
+ */
+import { enTaller, type Taller } from './db';
+import { borrarSesion, guardarSesion, leerSesion, type Sesion } from './sesion';
+
+export class HttpError extends Error {
+  constructor(public status: number, public mensaje?: string) {
+    super(mensaje ?? String(status));
+  }
+}
+/** abort(404) de Flask. */
+export function abort(status: number, mensaje?: string): never {
+  throw new HttpError(status, mensaje);
+}
+
+export type Ctx = {
+  req: Request;
+  url: URL;
+  ruta: string;
+  params: Record<string, string>;
+  args: URLSearchParams;
+  sesion: Sesion;
+  cache: Map<string, unknown>;
+  /** session.clear() */
+  limpiarSesion(): void;
+  /** request.get_json(force=True, silent=True) or {} */
+  json<T = Record<string, unknown>>(): Promise<T>;
+  form(): Promise<FormData>;
+};
+
+type Manejador = (c: Ctx) => Promise<Response | unknown> | Response | unknown;
+type Ruta = { metodo: string; re: RegExp; nombres: string[]; fn: Manejador; nombre?: string };
+
+/** jsonify(...) con código opcional. */
+export const json = (datos: unknown, status = 200, headers?: Record<string, string>) =>
+  Response.json(datos, { status, headers });
+export const error = (mensaje: string, status = 400) => json({ error: mensaje }, status);
+
+class Deshacer extends Error {
+  constructor(public resp: Response) {
+    super('deshacer');
+  }
+}
+
+export class TallerApp {
+  rutas: Ruta[] = [];
+  despues: ((c: Ctx, r: Response) => Promise<void>)[] = [];
+
+  constructor(public opts: { schema: Taller; cookie: string; base: string }) {}
+
+  route(metodo: string, patron: string, fn: Manejador, nombre?: string) {
+    const nombres: string[] = [];
+    const re = new RegExp('^' + patron.replace(/<(?:(int|path):)?(\w+)>/g, (_, tipo, n) => {
+      nombres.push(n);
+      return tipo === 'int' ? '(\\d+)' : tipo === 'path' ? '(.+)' : '([^/]+)';
+    }) + '$');
+    // Una ruta registrada de nuevo con el mismo nombre reemplaza la anterior (como view_functions[...] en Flask).
+    if (nombre) this.rutas = this.rutas.filter((r) => r.nombre !== nombre);
+    this.rutas.push({ metodo, re, nombres, fn, nombre });
+  }
+  get = (p: string, fn: Manejador, n?: string) => this.route('GET', p, fn, n);
+  post = (p: string, fn: Manejador, n?: string) => this.route('POST', p, fn, n);
+  put = (p: string, fn: Manejador, n?: string) => this.route('PUT', p, fn, n);
+  delete = (p: string, fn: Manejador, n?: string) => this.route('DELETE', p, fn, n);
+  /** @app.after_request: se ejecuta con la respuesta, dentro de la misma transacción. */
+  afterRequest(fn: (c: Ctx, r: Response) => Promise<void>) {
+    this.despues.push(fn);
+  }
+
+  async handle(req: Request, ruta: string): Promise<Response> {
+    const url = new URL(req.url);
+    const candidatas = this.rutas.filter((r) => r.re.test(ruta));
+    const r = candidatas.find((x) => x.metodo === req.method) ?? (req.method === 'HEAD' ? candidatas.find((x) => x.metodo === 'GET') : undefined);
+    if (!r) {
+      if (candidatas.length) return error('Método no permitido.', 405);
+      return ruta.startsWith('/api/') ? error('No encontrado.', 404) : new Response('No encontrado', { status: 404 });
+    }
+    const m = ruta.match(r.re)!;
+    const params = Object.fromEntries(r.nombres.map((n, i) => [n, decodeURIComponent(m[i + 1])]));
+    const original = await leerSesion(this.opts.cookie);
+    let cuerpoLeido: unknown;
+    const c: Ctx = {
+      req, url, ruta, params, args: url.searchParams, sesion: { ...original }, cache: new Map(),
+      limpiarSesion() {
+        for (const k of Object.keys(c.sesion)) delete c.sesion[k];
+      },
+      async json<T>() {
+        if (cuerpoLeido === undefined) {
+          try {
+            cuerpoLeido = await req.json();
+          } catch {
+            cuerpoLeido = null;
+          }
+        }
+        return (cuerpoLeido && typeof cuerpoLeido === 'object' ? cuerpoLeido : {}) as T;
+      },
+      form: () => req.formData(),
+    };
+    let resp: Response;
+    try {
+      resp = await enTaller(this.opts.schema, async () => {
+        const out = await r.fn(c);
+        const res = out instanceof Response ? out : json(out);
+        if (res.status >= 400) throw new Deshacer(res);
+        for (const f of this.despues) await f(c, res);
+        return res;
+      });
+    } catch (e) {
+      if (e instanceof Deshacer) resp = e.resp;
+      else if (e instanceof HttpError) {
+        resp = ruta.startsWith('/api/') || e.status !== 404
+          ? error(e.mensaje ?? (e.status === 404 ? 'No encontrado.' : e.status === 403 ? 'No tienes acceso.' : 'Error'), e.status)
+          : new Response('No encontrado', { status: 404 });
+      } else throw e;
+    }
+    if (JSON.stringify(c.sesion) !== JSON.stringify(original)) {
+      if (Object.keys(c.sesion).length) await guardarSesion(this.opts.cookie, c.sesion, this.opts.base);
+      else await borrarSesion(this.opts.cookie, this.opts.base);
+    }
+    return resp;
+  }
+}

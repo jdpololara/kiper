@@ -1,0 +1,506 @@
+{
+ "empresa": {
+  "nombre": "Panadería El Buen Trigo",
+  "grupo": "Ejemplo del instructor",
+  "producto": "Pan",
+  "descripcion": "Empresa de ejemplo de las presentaciones de clase (sesiones 1 a 15), resuelta paso a paso para mostrar cómo se hace antes de que cada Grupo Colaborativo trabaje la suya.",
+  "ficha": {
+   "eslogan": "Pan fresco de nuestra tierra",
+   "sector": "Industria de alimentos (panadería)",
+   "ciudad": "",
+   "proceso": "Mezcla y amasado → Horneado y empaque",
+   "servicio": "Desayunos empresariales y desayunos sorpresa a domicilio",
+   "mision": "Hornear pan fresco y de calidad para las familias y empresas de la ciudad."
+  }
+ },
+ "ejercicios": [
+  {
+   "tipo": "fabrica",
+   "titulo": "Mi Fábrica · avances de clase",
+   "data": {
+    "general": {
+     "empresa": "Panadería El Buen Trigo",
+     "producto": "Pan",
+     "unidad": "pan",
+     "produccion": 12000,
+     "depto1": "Mezcla y amasado",
+     "depto2": "Horneado y empaque",
+     "operarios": 2,
+     "salario": 1800000,
+     "factor": 0.527777778,
+     "servicio": "Desayunos empresariales",
+     "por_que": "Produce en serie panes iguales, por etapas: primero se mezcla y amasa, luego se hornea y empaca.",
+     "precio": 1800,
+     "enunciado": "Panadería El Buen Trigo (ejemplo del instructor): en abril produce 12.000 panes en dos departamentos, Mezcla y amasado → Horneado y empaque."
+    },
+    "mp": [
+     {
+      "nombre": "Harina de trigo",
+      "um": "kg",
+      "cant": 0.104166667,
+      "precio": 1000,
+      "depto": 1
+     },
+     {
+      "nombre": "Queso costeño",
+      "um": "kg",
+      "cant": 0.005,
+      "precio": 15000,
+      "depto": 1
+     },
+     {
+      "nombre": "Huevos",
+      "um": "unidad",
+      "cant": 0.1,
+      "precio": 350,
+      "depto": 1
+     },
+     {
+      "nombre": "Mantequilla y margarina",
+      "um": "kg",
+      "cant": 0.004,
+      "precio": 7916.666667,
+      "depto": 1
+     },
+     {
+      "nombre": "Azúcar",
+      "um": "kg",
+      "cant": 0.004166667,
+      "precio": 4200,
+      "depto": 1
+     }
+    ],
+    "cif": [
+     {
+      "nombre": "Supervisor de producción",
+      "valor": 2500000,
+      "d1": 1250000
+     },
+     {
+      "nombre": "Energía eléctrica",
+      "valor": 480000,
+      "d1": 220000
+     },
+     {
+      "nombre": "Gas del horno",
+      "valor": 650000,
+      "d1": 0
+     },
+     {
+      "nombre": "Arriendo de la planta",
+      "valor": 1200000,
+      "d1": 600000
+     },
+     {
+      "nombre": "Depreciación horno y amasadora",
+      "valor": 300000,
+      "d1": 100000
+     },
+     {
+      "nombre": "Levadura, sal y esencias",
+      "valor": 120000,
+      "d1": 120000
+     },
+     {
+      "nombre": "Mantenimiento de la amasadora",
+      "valor": 150000,
+      "d1": 150000
+     },
+     {
+      "nombre": "Aseo de la planta",
+      "valor": 100000,
+      "d1": 50000
+     }
+    ],
+    "op_d1": 1,
+    "cantidades": {
+     "iniciadas": 12500,
+     "if_d1": 500,
+     "if_d2": 400
+    },
+    "manual": {},
+    "notas": {}
+   }
+  },
+  {
+   "tipo": "estado",
+   "titulo": "Sesión 1 · Elementos del costo de la panadería",
+   "data": {
+    "general": {
+     "empresa": "Panadería El Buen Trigo",
+     "periodo": "Abril",
+     "enunciado": "Sesión 1: clasifique cada erogación del mes en MP (materia prima directa), MOD, CIF o gasto. Se produjeron 12.000 panes. El costo de producción da $14.160.000 y el costo unitario $1.180. Para el estado de resultados se supone que se vendieron los 12.000 panes a $1.800 (ventas $21.600.000) y los gastos son la vendedora, la publicidad, los domicilios (ventas) y el contador (administración): $3.000.000."
+    },
+    "erogaciones": [
+     {
+      "desc": "Harina de trigo (500 kg)",
+      "valor": 1250000,
+      "clase": "MD"
+     },
+     {
+      "desc": "Queso costeño para almojábanas",
+      "valor": 900000,
+      "clase": "MD"
+     },
+     {
+      "desc": "Salario del panadero que amasa y hornea",
+      "valor": 1800000,
+      "clase": "MOD"
+     },
+     {
+      "desc": "Energía eléctrica de la planta",
+      "valor": 480000,
+      "clase": "CIF"
+     },
+     {
+      "desc": "Salario de la vendedora del mostrador",
+      "valor": 1800000,
+      "clase": "GVEN"
+     },
+     {
+      "desc": "Huevos",
+      "valor": 420000,
+      "clase": "MD"
+     },
+     {
+      "desc": "Gas del horno",
+      "valor": 650000,
+      "clase": "CIF"
+     },
+     {
+      "desc": "Salario del panadero que arma y moldea",
+      "valor": 1800000,
+      "clase": "MOD"
+     },
+     {
+      "desc": "Arriendo del local de producción",
+      "valor": 1200000,
+      "clase": "CIF"
+     },
+     {
+      "desc": "Publicidad en redes sociales",
+      "valor": 250000,
+      "clase": "GVEN"
+     },
+     {
+      "desc": "Mantequilla y margarina",
+      "valor": 380000,
+      "clase": "MD"
+     },
+     {
+      "desc": "Salario del supervisor de producción (con prestaciones)",
+      "valor": 2500000,
+      "clase": "CIF"
+     },
+     {
+      "desc": "Depreciación del horno y la amasadora",
+      "valor": 300000,
+      "clase": "CIF"
+     },
+     {
+      "desc": "Honorarios del contador",
+      "valor": 600000,
+      "clase": "GADM"
+     },
+     {
+      "desc": "Azúcar",
+      "valor": 210000,
+      "clase": "MD"
+     },
+     {
+      "desc": "Prestaciones y seguridad social de los dos panaderos",
+      "valor": 1900000,
+      "clase": "MOD"
+     },
+     {
+      "desc": "Levadura, sal y esencias",
+      "valor": 120000,
+      "clase": "CIF"
+     },
+     {
+      "desc": "Mantenimiento de la amasadora",
+      "valor": 150000,
+      "clase": "CIF"
+     },
+     {
+      "desc": "Domicilios para entregar pedidos",
+      "valor": 350000,
+      "clase": "GVEN"
+     },
+     {
+      "desc": "Detergente y elementos de aseo de la planta",
+      "valor": 100000,
+      "clase": "CIF"
+     }
+    ],
+    "materiales": {},
+    "inventarios": {},
+    "ventas": {
+     "ingresos": 21600000,
+     "devoluciones": 0
+    },
+    "manual": {},
+    "notas": {}
+   }
+  },
+  {
+   "tipo": "procesos",
+   "titulo": "Mi Fábrica · costos por procesos (mes 1)",
+   "data": {
+    "curso_ref": "mes1",
+    "general": {
+     "producto": "Pan · Panadería El Buen Trigo",
+     "periodo": "Abril",
+     "enunciado": "Abril. Mezcla y amasado empezó masa para 12.500 panes; 500 quedaron fermentando (con toda la MP y 40 % de conversión). Horneado y empaque recibió 12.000; 400 quedaron en el horno (sin bolsa, 50 % de conversión) y 11.600 llegaron a la bodega. Sesión 9: había 600 panes en bodega ($711.000), se vendieron 11.800 a $1.800, gastos de administración y ventas $3.000.000."
+    },
+    "deptos": [
+     {
+      "nombre": "Mezcla y amasado",
+      "iniciadas": 12500,
+      "if_unid": 500,
+      "if_pct_mp": 100,
+      "if_pct_mod": 40,
+      "if_pct_cif": 40,
+      "mp": 3250000,
+      "mod": 2745000,
+      "cif": 2440000
+     },
+     {
+      "nombre": "Horneado y empaque",
+      "if_unid": 400,
+      "if_pct_mp": 0,
+      "if_pct_mod": 50,
+      "if_pct_cif": 50,
+      "mp": 580000,
+      "mod": 2950000,
+      "cif": 2360000
+     }
+    ],
+    "estado": {
+     "inv_ini_mp": 400000,
+     "compras_mp": 3680000,
+     "inv_fin_mp": 250000,
+     "inv_ini_pt_unid": 600,
+     "inv_ini_pt_valor": 711000,
+     "vendidas": 11800,
+     "precio": 1800,
+     "gastos_admin": 3000000
+    },
+    "manual": {},
+    "notas": {}
+   }
+  },
+  {
+   "tipo": "procesos",
+   "titulo": "Mi Fábrica · mes 2 con inventario inicial",
+   "data": {
+    "curso_ref": "mes2",
+    "general": {
+     "producto": "Pan · Panadería El Buen Trigo",
+     "periodo": "Mayo",
+     "con_ii": 1,
+     "enunciado": "Sesión 7 · Mayo en Mezcla y amasado (promedio ponderado). Entran los 500 panes de abril con su costo (MP $130.000, MOD $45.000, CIF $40.000) y se inician 12.000. Al final quedan 300 con toda la MP y 50 % de conversión. (En esta sesión solo se trabaja Mezcla y amasado; el estado de costos de mayo no hace parte del ejercicio.)"
+    },
+    "deptos": [
+     {
+      "nombre": "Mezcla y amasado",
+      "iniciadas": 12000,
+      "ii_unid": 500,
+      "ii_mp": 130000,
+      "ii_mod": 45000,
+      "ii_cif": 40000,
+      "if_unid": 300,
+      "if_pct_mp": 100,
+      "if_pct_mod": 50,
+      "if_pct_cif": 50,
+      "mp": 3245000,
+      "mod": 2795500,
+      "cif": 2553500
+     }
+    ],
+    "estado": {},
+    "manual": {},
+    "notas": {}
+   }
+  },
+  {
+   "tipo": "procesos",
+   "titulo": "Sesión 8 · Junio: unidades perdidas en Mezcla",
+   "data": {
+    "general": {
+     "producto": "Pan · Panadería El Buen Trigo",
+     "periodo": "Junio",
+     "enunciado": "Sesión 8 · Junio en Mezcla y amasado: se iniciaron 10.000 panes, 200 masas se dañaron (pérdida normal: su costo lo absorben las unidades buenas) y 300 quedaron en proceso con toda la MP y 50 % de conversión. (El estado de costos de junio no hace parte del ejercicio.)"
+    },
+    "deptos": [
+     {
+      "nombre": "Mezcla y amasado",
+      "iniciadas": 10000,
+      "perdidas": 200,
+      "if_unid": 300,
+      "if_pct_mp": 100,
+      "if_pct_mod": 50,
+      "if_pct_cif": 50,
+      "mp": 2646000,
+      "mod": 2219500,
+      "cif": 2026500
+     }
+    ],
+    "estado": {},
+    "manual": {},
+    "notas": {}
+   }
+  },
+  {
+   "tipo": "estandar",
+   "titulo": "Mi Fábrica · costo estándar",
+   "data": {
+    "curso_ref": "estandar",
+    "general": {
+     "producto": "Pan · Panadería El Buen Trigo",
+     "unidad": "pan",
+     "enunciado": "Sesiones 10 a 12. Hoja estándar de un pan; capacidad normal 12.000 panes (240 horas de MOD), CIF presupuestados $4.800.000 (fijos $1.920.000 + variables $2.880.000). En mayo se hicieron 10.000 panes: 1.150 kg de harina a $2.600 y 210 horas a $14.500; CIF reales $4.300.000. Los otros materiales se usaron justo al estándar."
+    },
+    "ppto": {
+     "ventas": 12000,
+     "inv_final": 0,
+     "inv_inicial": 0
+    },
+    "mp": [
+     {
+      "nombre": "Harina de trigo",
+      "unidad": "kg",
+      "cant_std": 0.12,
+      "precio_std": 2500,
+      "cant_real": 1150,
+      "precio_real": 2600
+     },
+     {
+      "nombre": "Queso costeño",
+      "unidad": "kg",
+      "cant_std": 0.01,
+      "precio_std": 12000,
+      "cant_real": 100,
+      "precio_real": 12000
+     },
+     {
+      "nombre": "Mantequilla",
+      "unidad": "kg",
+      "cant_std": 0.005,
+      "precio_std": 9000,
+      "cant_real": 50,
+      "precio_real": 9000
+     },
+     {
+      "nombre": "Bolsa",
+      "unidad": "unidad",
+      "cant_std": 1,
+      "precio_std": 20,
+      "cant_real": 10000,
+      "precio_real": 20
+     }
+    ],
+    "mod": [
+     {
+      "nombre": "Panaderos (Mezcla y Horneado)",
+      "horas_std": 0.02,
+      "tarifa_std": 15000,
+      "horas_real": 210,
+      "tarifa_real": 14500
+     }
+    ],
+    "cif": {
+     "presupuesto_fijo": 1920000,
+     "presupuesto_variable": 2880000,
+     "reales": 4300000,
+     "metodo": "flexible"
+    },
+    "real": {
+     "unidades": 10000
+    },
+    "manual": {},
+    "notas": {}
+   }
+  },
+  {
+   "tipo": "abc",
+   "titulo": "Mi Fábrica · ABC del servicio",
+   "data": {
+    "curso_ref": "abc",
+    "general": {
+     "empresa": "Desayunos empresariales y sorpresa · Panadería El Buen Trigo",
+     "enunciado": "Sesiones 13 y 14. Recursos del servicio de desayunos: salarios $4.000.000 (25 % recibir pedidos, 50 % preparar, 25 % entregar), arriendo y energía de la cocina $1.200.000 ($200.000 de la oficina de pedidos, el resto en la cocina) y moto y combustible $800.000 (entregas)."
+    },
+    "recursos": [
+     {
+      "nombre": "Salarios del equipo de desayunos",
+      "valor": 4000000,
+      "pct": [
+       25,
+       50,
+       25
+      ]
+     },
+     {
+      "nombre": "Arriendo y energía de la cocina",
+      "valor": 1200000,
+      "pct": [
+       16.666666666666668,
+       83.33333333333333,
+       0
+      ]
+     },
+     {
+      "nombre": "Moto y combustible",
+      "valor": 800000,
+      "pct": [
+       0,
+       0,
+       100
+      ]
+     }
+    ],
+    "actividades": [
+     {
+      "nombre": "Recibir y programar pedidos",
+      "inductor": "Pedidos",
+      "consumo": [
+       100,
+       300
+      ]
+     },
+     {
+      "nombre": "Preparar y empacar",
+      "inductor": "Desayunos",
+      "consumo": [
+       1000,
+       500
+      ]
+     },
+     {
+      "nombre": "Entregar a domicilio",
+      "inductor": "Entregas",
+      "consumo": [
+       100,
+       200
+      ]
+     }
+    ],
+    "objetos": [
+     {
+      "nombre": "Desayunos empresariales",
+      "unidades": 1000,
+      "margen": 30
+     },
+     {
+      "nombre": "Desayunos sorpresa",
+      "unidades": 500,
+      "margen": 30
+     }
+    ],
+    "manual": {},
+    "notas": {}
+   }
+  }
+ ]
+}

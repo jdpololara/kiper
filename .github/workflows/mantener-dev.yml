@@ -1,0 +1,17 @@
+# Supabase gratuito pausa los proyectos sin actividad. El cron de Vercel (vercel.json) solo corre en producción
+# y mantiene activo kiper-prod; este flujo hace lo mismo con kiper-dev, que usan las previews.
+# La clave es la publicable (pública por diseño): no da acceso a los datos de los talleres.
+name: Mantener activo kiper-dev
+on:
+  schedule:
+    - cron: "23 13 * * *" # todos los días, 8:23 a. m. en Colombia
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta a la API de kiper-dev
+        run: |
+          curl -fsS -o /dev/null -w "kiper-dev respondió %{http_code}\n" \
+            -H "apikey: sb_publishable_gyuiM89b3RRxE0cTtQEvbw_xHHMpFCx" \
+            "https://hjwxsvrdiydscqyzrrfi.supabase.co/rest/v1/"

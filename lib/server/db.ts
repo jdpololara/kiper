@@ -37,8 +37,8 @@ export function getPool(): pg.Pool {
 
 const als = new AsyncLocalStorage<pg.PoolClient>();
 
-// '' -> NULL (Postgres no acepta '' en columnas numéricas) y booleanos -> 1/0 (las banderas son integer).
-const norm = (v: unknown) => (v === '' || v === undefined ? null : typeof v === 'boolean' ? +v : v);
+// undefined -> NULL y booleanos -> 1/0 (las banderas son integer). '' se guarda tal cual, como en SQLite.
+const norm = (v: unknown) => (v === undefined ? null : typeof v === 'boolean' ? +v : v);
 
 /** Convierte placeholders `?` (posicionales) o `@nombre` (con un objeto) al formato $n de Postgres. */
 function compile(sql: string, params: unknown[]) {
