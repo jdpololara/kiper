@@ -33,7 +33,7 @@ export type Ctx = {
   form(): Promise<FormData>;
 };
 
-type Manejador = (c: Ctx) => Promise<Response | unknown> | Response | unknown;
+export type Manejador = (c: Ctx) => Promise<Response | unknown> | Response | unknown;
 type Ruta = { metodo: string; re: RegExp; nombres: string[]; fn: Manejador; nombre?: string };
 
 /** jsonify(...) con código opcional. */
@@ -49,7 +49,8 @@ class Deshacer extends Error {
 
 export class TallerApp {
   rutas: Ruta[] = [];
-  despues: ((c: Ctx, r: Response) => Promise<void>)[] = [];
+  antes: ((c: Ctx) => Promise<Response | void>)[] = [];
+  despues: ((c: Ctx, r: Response) => Promise<Response | void>)[] = [];
 
   constructor(public opts: { schema: Taller; cookie: string; base: string }) {}
 
@@ -63,13 +64,27 @@ export class TallerApp {
     if (nombre) this.rutas = this.rutas.filter((r) => r.nombre !== nombre);
     this.rutas.push({ metodo, re, nombres, fn, nombre });
   }
+  /** app.view_functions[nombre]: la función actual de una ruta con nombre. */
+  vista(nombre: string): Manejador | undefined {
+    return this.rutas.find((r) => r.nombre === nombre)?.fn;
+  }
+  /** app.view_functions[nombre] = fn: cambia la función y deja la ruta como estaba. */
+  reemplazar(nombre: string, fn: (anterior: Manejador) => Manejador) {
+    const r = this.rutas.find((x) => x.nombre === nombre);
+    if (r) r.fn = fn(r.fn);
+  }
   get = (p: string, fn: Manejador, n?: string) => this.route('GET', p, fn, n);
   post = (p: string, fn: Manejador, n?: string) => this.route('POST', p, fn, n);
   put = (p: string, fn: Manejador, n?: string) => this.route('PUT', p, fn, n);
   delete = (p: string, fn: Manejador, n?: string) => this.route('DELETE', p, fn, n);
-  /** @app.after_request: se ejecuta con la respuesta, dentro de la misma transacción. */
-  afterRequest(fn: (c: Ctx, r: Response) => Promise<void>) {
-    this.despues.push(fn);
+  /** @app.before_request: si devuelve una respuesta, la ruta no se ejecuta. */
+  beforeRequest(fn: (c: Ctx) => Promise<Response | void>) {
+    this.antes.push(fn);
+  }
+  /** @app.after_request: se ejecuta con la respuesta, dentro de la misma transacción; puede devolver otra respuesta.
+   *  Como en Flask, el último registrado corre primero. */
+  afterRequest(fn: (c: Ctx, r: Response) => Promise<Response | void>) {
+    this.despues.unshift(fn);
   }
 
   async handle(req: Request, ruta: string): Promise<Response> {
@@ -104,10 +119,15 @@ export class TallerApp {
     let resp: Response;
     try {
       resp = await enTaller(this.opts.schema, async () => {
-        const out = await r.fn(c);
-        const res = out instanceof Response ? out : json(out);
+        let out: unknown;
+        for (const f of this.antes) {
+          out = await f(c);
+          if (out) break;
+        }
+        if (!out) out = await r.fn(c);
+        let res = out instanceof Response ? out : json(out);
         if (res.status >= 400) throw new Deshacer(res);
-        for (const f of this.despues) await f(c, res);
+        for (const f of this.despues) res = (await f(c, res)) || res;
         return res;
       });
     } catch (e) {

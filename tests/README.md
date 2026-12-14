@@ -17,3 +17,11 @@ Diferencias conocidas y aceptadas:
 - Ids con huecos: cuando una petición falla y se deshace, Postgres no devuelve los ids que ya usó (SQLite sí).
 - `abort(403)` responde JSON `{"error": ...}` en vez de la página HTML de Flask.
 - El respaldo del instructor descarga un JSON con las tablas en vez de la copia `.db`.
+- `/api/aula/espacio` suma los tamaños de la tabla `aula.archivos` en vez de recorrer la carpeta de archivos.
+- Las fechas de la conciliación bancaria se guardan en UTC (como en PythonAnywhere); Flask usa el reloj del equipo,
+  así que en un equipo con otra zona horaria la prueba muestra esa diferencia de hora.
+
+`tests/contrato/costos.py` incluye al final `costos_modulos.py` (perfiles, «Mis errores», clave en el servidor,
+Aula, prácticas de Costos y conciliación). Errores de Flask que se conservan a propósito porque el frontend ya cuenta
+con ellos: en «Mis errores» del aprendiz, un error (por ejemplo, ejercicio de otro grupo) llega con código 200 y el
+mensaje en `error`, porque el módulo clave_privada lo reempaqueta.
