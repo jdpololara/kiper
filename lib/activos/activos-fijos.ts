@@ -415,12 +415,12 @@ export function rutasActivosFijos(A: Activos) {
       if (precio <= 0) abort(400, 'Escriba el precio de venta sin IVA');
       iva = pesos((precio * num(d.iva_pct, 19)) / 100);
       forma = d.forma === 'credito' ? 'credito' : 'contado';
-      if (forma === 'credito') lineas.push({ cuenta: '130505', concepto: `Venta de ${a.nombre} - ${t.nombre}`, debito: precio + iva });
+      if (forma === 'credito') lineas.push({ cuenta: '130505', concepto: `Venta de ${a.nombre} - ${t!.nombre}`, debito: precio + iva });
       else {
         medio = d.medio || 'banco';
         let cta: string;
         [cta, bid] = await A.cuentaMedio(eid, medio!, d.banco_id);
-        lineas.push({ cuenta: cta, banco_id: bid, concepto: `Venta de ${a.nombre} - ${t.nombre}`, debito: precio + iva });
+        lineas.push({ cuenta: cta, banco_id: bid, concepto: `Venta de ${a.nombre} - ${t!.nombre}`, debito: precio + iva });
       }
     }
     if (ac && cl.acum) lineas.push({ cuenta: cl.acum, concepto: 'Se cancela la depreciación acumulada', debito: ac });
