@@ -5,6 +5,7 @@
  *   commit()), si la respuesta es un error (>= 400) se deshace todo lo escrito en esa petición.
  * - Sesión en cookie propia del taller (c.sesion), como la sesión de Flask.
  */
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { enTaller, type Taller } from './db';
 import { borrarSesion, guardarSesion, leerSesion, type Sesion } from './sesion';
 
@@ -26,12 +27,18 @@ export type Ctx = {
   args: URLSearchParams;
   sesion: Sesion;
   cache: Map<string, unknown>;
+  /** request.endpoint: el nombre de la ruta que atiende la petición. */
+  endpoint?: string;
   /** session.clear() */
   limpiarSesion(): void;
   /** request.get_json(force=True, silent=True) or {} */
   json<T = Record<string, unknown>>(): Promise<T>;
   form(): Promise<FormData>;
 };
+
+/** La petición en curso (como `g` / has_request_context() de Flask), para funciones que no reciben el Ctx. */
+const peticion = new AsyncLocalStorage<Ctx>();
+export const ctxActual = (): Ctx | undefined => peticion.getStore();
 
 export type Manejador = (c: Ctx) => Promise<Response | unknown> | Response | unknown;
 type Ruta = { metodo: string; re: RegExp; nombres: string[]; fn: Manejador; nombre?: string };
@@ -107,7 +114,7 @@ export class TallerApp {
     const original = await leerSesion(this.opts.cookie);
     let cuerpoLeido: unknown;
     const c: Ctx = {
-      req, url, ruta, params, args: url.searchParams, sesion: { ...original }, cache: new Map(),
+      req, url, ruta, params, args: url.searchParams, sesion: { ...original }, cache: new Map(), endpoint: r.nombre,
       limpiarSesion() {
         for (const k of Object.keys(c.sesion)) delete c.sesion[k];
       },
@@ -125,7 +132,7 @@ export class TallerApp {
     };
     let resp: Response;
     try {
-      resp = await enTaller(this.opts.schema, async () => {
+      resp = await peticion.run(c, () => enTaller(this.opts.schema, async () => {
         let out: unknown;
         for (const f of this.antes) {
           out = await f(c);
@@ -136,7 +143,7 @@ export class TallerApp {
         if (res.status >= 400) throw new Deshacer(res);
         for (const f of this.despues) res = (await f(c, res)) || res;
         return res;
-      });
+      }));
     } catch (e) {
       if (e instanceof Deshacer) resp = e.resp;
       else if (e instanceof HttpError) {

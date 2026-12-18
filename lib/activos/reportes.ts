@@ -125,7 +125,7 @@ class Grupos<V> {
 
 export function rutasReportes(A: Activos) {
   const { app } = A;
-  const A2 = A.ES_A2;
+  const A2 = true; // los dos talleres instalan reportes con taller="A2" (programa único)
 
   // ------------------------------------------------------------ utilidades del libro
   async function nombres(eid: number) {

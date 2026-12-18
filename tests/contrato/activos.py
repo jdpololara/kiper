@@ -18,7 +18,8 @@ MODULOS = ['archivo_docs', 'arqueo_anular', 'arqueos', 'aula_comun', 'bancos_edi
            'practicas_cartera', 'practicas_cierre', 'sencillo']
 # Módulos que ya están portados a Next.js (lib/activos/index.ts): esos se cargan de verdad en Flask; los demás quedan vacíos.
 PORTADOS = ['reportes', 'comercial', 'correccion', 'devoluciones', 'arqueos', 'perfiles', 'portal_sso', 'clave_visible', 'paso_a_paso',
-            'edicion_aprendiz', 'conciliacion_rev', 'borrador', 'bancos_edit']
+            'edicion_aprendiz', 'conciliacion_rev', 'borrador', 'bancos_edit', 'errores_aprendiz', 'arqueo_anular', 'inventario',
+            'aula_comun']
 for m in MODULOS:
     if m in PORTADOS:
         continue
@@ -36,6 +37,7 @@ TS = re.compile(r'^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d)?$')
 ES_ID = re.compile(r'^(id|.*_id|doc|documento|actual|aplica_a|nb_doc|turno|uid)$')
 
 def norm(x, k=None):
+    if isinstance(x, float) and x.is_integer(): x = int(x)  # JSON de Next no distingue 1.0 de 1
     if k and ES_ID.match(k) and isinstance(x, int) and not isinstance(x, bool): return '<id>'
     if k in ('pendientes_ids', 'ok_ext', 'ok_libro', 'ok_libro_ref', 'grupos') and isinstance(x, list): return '<ids>'
     if isinstance(x, dict) and x and all(re.fullmatch(r'(ex[0-9a-f]{8}|l\d+|x[0-9a-f]{8})', str(kk)) for kk in x):

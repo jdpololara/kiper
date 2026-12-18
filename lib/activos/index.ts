@@ -28,6 +28,10 @@ import { rutasEdicionAprendiz } from './edicion-aprendiz';
 import { rutasConciliacionRev } from './conciliacion-rev';
 import { rutasBorrador } from './borrador';
 import { rutasBancosEdit } from './bancos-edit';
+import { rutasErroresAprendiz } from './errores-aprendiz';
+import { rutasArqueoAnular } from './arqueo-anular';
+import { rutasInventarioMod } from './inventario-mod';
+import { rutasAula } from './aula';
 
 function crearActivos(taller: TallerActivos): Activos {
   const A = crearBase(taller) as Activos;
@@ -61,6 +65,10 @@ function crearActivos(taller: TallerActivos): Activos {
   rutasConciliacionRev(A);
   rutasBorrador(A);
   rutasBancosEdit(A);
+  rutasErroresAprendiz(A);
+  rutasArqueoAnular(A);
+  rutasInventarioMod(A);
+  rutasAula(A);
   return A;
 }
 

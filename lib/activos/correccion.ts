@@ -291,8 +291,8 @@ export function rutasCorreccion(A: Activos) {
   app.get('/api/instructor/empresas_lista', async (c) => {
     await A.instructor(c);
     const out: Row[] = [];
-    for (const e of await db.all('SELECT id, nombre FROM empresas WHERE grupo_id IS NULL AND ficha_id=? ORDER BY nombre', await A.fichaActual(c))) {
-      const aps = await db.all("SELECT id, nombre, username FROM users WHERE empresa_id=? AND role='aprendiz' AND activo=1 ORDER BY nombre", e.id);
+    for (const e of await db.all('SELECT id, nombre FROM empresas WHERE grupo_id IS NULL AND ficha_id=? ORDER BY nombre, id', await A.fichaActual(c))) {
+      const aps = await db.all("SELECT id, nombre, username FROM users WHERE empresa_id=? AND role='aprendiz' AND activo=1 ORDER BY nombre, id", e.id);
       out.push({ ...e, aprendices: aps.map((u) => ({ id: u.id, nombre: u.nombre || u.username })) });
     }
     return json(out);
@@ -350,6 +350,7 @@ export function rutasCorreccion(A: Activos) {
       const out: Row[] = [];
       for (const ej of await A.ejerciciosDe(c, grupo, false)) {
         if (practicas && ej.id !== xid) continue;
+        if (A.ejCerrado && A.ejCerrado(ej)) continue; // práctica cerrada: sus errores no salen (errores_aprendiz)
         const r = await A.comparar(c, ej, lid, true);
         if (r.sin_clave) continue;
         const extras = await A.extrasCaja(ej, ej.clave_id ?? null, lid);

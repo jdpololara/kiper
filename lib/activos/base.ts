@@ -341,8 +341,8 @@ export function crearBase(taller: TallerActivos) {
   const trabajador = (c: Ctx, e: Row) => e.dueno_id || yo(c).id;
 
   /** Ejercicios de la ficha del grupo (para el aprendiz, solo los publicados con la práctica abierta). */
-  async function ejerciciosDe(c: Ctx, grupo: number | null, soloPublicados: boolean): Promise<Row[]> {
-    const ficha = grupo ? await fichaDeEmpresa(grupo) : await fichaActual(c);
+  async function ejerciciosDe(c: Ctx | null, grupo: number | null, soloPublicados: boolean): Promise<Row[]> {
+    const ficha = grupo ? await fichaDeEmpresa(grupo) : await fichaActual(c!);
     const q = 'SELECT * FROM ejercicios WHERE COALESCE(ficha_id,1)=?' + (soloPublicados ? ' AND publicado=1 AND COALESCE(practica_activa,0)=1' : '') + ' ORDER BY orden, hasta, id';
     const out = [];
     for (const ej of await db.all(q, ficha)) {

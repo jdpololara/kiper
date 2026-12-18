@@ -121,9 +121,9 @@ export function rutasConciliacionRev(A: Activos) {
     await A.instructor(c);
     const fid = intONull(c.args.get('ficha')) || (await A.fichaActual(c));
     const out: Row[] = [];
-    for (const gp of await db.all('SELECT id, nombre FROM empresas WHERE grupo_id IS NULL AND ficha_id=? ORDER BY nombre', fid)) {
+    for (const gp of await db.all('SELECT id, nombre FROM empresas WHERE grupo_id IS NULL AND ficha_id=? ORDER BY nombre, id', fid)) {
       const libros = await db.all(`SELECT e.id, e.dueno_id, e.ejercicio_id, u.nombre, u.username, x.titulo FROM empresas e JOIN users u ON u.id=e.dueno_id
-        LEFT JOIN ejercicios x ON x.id=e.ejercicio_id WHERE e.grupo_id=? AND u.role='aprendiz' ORDER BY u.nombre`, gp.id);
+        LEFT JOIN ejercicios x ON x.id=e.ejercicio_id WHERE e.grupo_id=? AND u.role='aprendiz' ORDER BY u.nombre, e.id`, gp.id);
       for (const L of libros) {
         for (const b of await db.all('SELECT * FROM bancos WHERE empresa_id=? ORDER BY id', L.id)) {
           const pb = await A.bancoExt(b.id);

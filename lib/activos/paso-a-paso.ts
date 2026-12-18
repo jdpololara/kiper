@@ -609,8 +609,9 @@ export function rutasPasoAPaso(A: Activos) {
       const base: Celda[] = [n, nom, d.fecha, d.tercero || '', d.forma === 'credito' ? 'crédito' : d.forma ? 'contado' : '', medio.replace(/_/g, ' ')];
       const its = (d.items || []) as Row[];
       const caja = pyRound(d.caja || 0), banco = pyRound(d.banco_ef || 0);
-      if (!its.length) filas.push([...base, '', null, null, null, flo(d.total || 0), caja, banco]);
-      its.forEach((i, j) => filas.push([...base, i.nombre, flo(i.cantidad), flo(i.precio), flo(i.iva_pct), // en Flask el IVA % del detalle es float j === 0 ? flo(d.total) : null, j === 0 ? caja : null, j === 0 ? banco : null]));
+      if (!its.length) filas.push([...base, '', null, null, null, d.total ? flo(d.total) : 0, caja, banco]); // `d.get("total") or 0`: un 0.0 queda como entero 0
+      its.forEach((i, j) => filas.push([...base, i.nombre, flo(i.cantidad), flo(i.precio), flo(i.iva_pct), // en Flask el IVA % del detalle es float
+        j === 0 ? flo(d.total) : null, j === 0 ? caja : null, j === 0 ? banco : null]));
     });
     return filas;
   }
