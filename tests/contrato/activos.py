@@ -16,11 +16,9 @@ MODULOS = ['archivo_docs', 'arqueo_anular', 'arqueos', 'aula_comun', 'bancos_edi
            'comercial', 'conciliacion_rev', 'correccion', 'corrige_todo', 'devoluciones', 'edicion_aprendiz', 'error_empresa', 'errores_aprendiz',
            'extracto_archivo', 'firmas_taller', 'inventario', 'maestra', 'medio_pago_doc', 'paso_a_paso', 'peps_practica', 'perfiles', 'portal_sso',
            'practicas_cartera', 'practicas_cierre', 'sencillo']
-# Módulos que ya están portados a Next.js (lib/activos/index.ts): esos se cargan de verdad en Flask; los demás quedan vacíos.
-PORTADOS = ['reportes', 'comercial', 'correccion', 'devoluciones', 'arqueos', 'perfiles', 'portal_sso', 'clave_visible', 'paso_a_paso',
-            'edicion_aprendiz', 'conciliacion_rev', 'borrador', 'bancos_edit', 'errores_aprendiz', 'arqueo_anular', 'inventario',
-            'aula_comun', 'cartera', 'extracto_archivo', 'peps_practica',
-            'error_empresa', 'corrige_todo', 'medio_pago_doc', 'firmas_taller', 'sencillo']
+# Todos los módulos están portados a Next.js (lib/activos/index.ts) y se cargan de verdad en Flask. practicas_cartera,
+# practicas_cierre y borrar_practicas son trabajos de una sola vez (ya aplicados en los datos): en Flask no hacen nada.
+PORTADOS = list(MODULOS) + ['reportes']
 for m in MODULOS:
     if m in PORTADOS:
         continue
@@ -35,7 +33,7 @@ flaskapp = importlib.util.module_from_spec(_spec); sys.modules['activos_app'] = 
 
 TS = re.compile(r'^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d)?$')
 
-ES_ID = re.compile(r'^(id|.*_id|doc|documento|actual|aplica_a|nb_doc|turno|uid)$')
+ES_ID = re.compile(r'^(id|.*_id|doc|documento|actual|aplica_a|nb_doc|turno|uid|libro)$')
 
 def norm(x, k=None):
     if isinstance(x, float) and x.is_integer(): x = int(x)  # JSON de Next no distingue 1.0 de 1

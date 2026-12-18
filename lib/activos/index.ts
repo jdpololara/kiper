@@ -40,6 +40,9 @@ import { rutasCorrigeTodo } from './corrige-todo';
 import { rutasMedioPagoDoc } from './medio-pago-doc';
 import { rutasFirmas } from './firmas';
 import { rutasSencillo } from './sencillo';
+import { rutasArchivoDocs } from './archivo-docs';
+import { rutasMaestra } from './maestra';
+import { rutasConciliacionGuiada } from './conciliacion-guiada';
 
 function crearActivos(taller: TallerActivos): Activos {
   const A = crearBase(taller) as Activos;
@@ -61,6 +64,7 @@ function crearActivos(taller: TallerActivos): Activos {
   rutasActivosFijos(A);
   rutasInventario(A);
   rutasActivosEdicion(A);
+  rutasConciliacionGuiada(A); // init_conciliacion(app, DB, url_prefix="/conciliacion")
   // ---- módulos, en el orden en que activos2_app.py los instala
   Object.assign(A, rutasReportes(A));
   Object.assign(A, rutasComercial(A));
@@ -85,6 +89,8 @@ function crearActivos(taller: TallerActivos): Activos {
   rutasFirmas(A);
   rutasSencillo(A);
   if (A.ES_A2) instalarPepsPractica(A); // solo activos2_app.py lo instala
+  rutasArchivoDocs(A);
+  rutasMaestra(A);
   return A;
 }
 
