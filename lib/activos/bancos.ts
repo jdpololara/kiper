@@ -96,7 +96,7 @@ export function rutasBancos(A: Activos) {
 
   /** Libro y extracto del periodo, sin marcas. */
   async function baseConciliacion(bid: number, periodo: string) {
-    const x = await extracto(bid, periodo);
+    const x = await A.extracto(bid, periodo);
     const [datos, fila] = await conciliacionDatos(bid, periodo);
     const nb = new Set(datos.nb_docs || []);
     const libro = (await libroBanco(bid, periodo)).filter((r) => !nb.has(r.documento_id));
@@ -254,7 +254,7 @@ export function rutasBancos(A: Activos) {
     const bid = parseInt(c.args.get('banco_id') || '0', 10) || 0;
     await A.bancoDe(e.id, bid);
     const p = periodoOk(c.args.get('periodo'));
-    const x = await extracto(bid, p, u.role === 'instructor');
+    const x = await A.extracto(bid, p, u.role === 'instructor');
     if (!x || (u.role !== 'instructor' && !x.publicado)) return json(null);
     return json(x);
   }, 'api_extracto');
@@ -339,7 +339,7 @@ export function rutasBancos(A: Activos) {
     const bid = Math.trunc(Number(d.banco_id || 0)) || 0;
     const b = await A.bancoDe(e.id, bid);
     const p = periodoOk(d.periodo);
-    const x = await extracto(bid, p);
+    const x = await A.extracto(bid, p);
     const u = A.yo(c);
     if (!x || (u.role !== 'instructor' && !x.publicado)) abort(400, 'El extracto de este mes todavía no está publicado');
     const [datos, fila] = await conciliacionDatos(bid, p);

@@ -32,6 +32,9 @@ import { rutasErroresAprendiz } from './errores-aprendiz';
 import { rutasArqueoAnular } from './arqueo-anular';
 import { rutasInventarioMod } from './inventario-mod';
 import { rutasAula } from './aula';
+import { rutasCartera } from './cartera';
+import { rutasExtractoArchivo } from './extracto-archivo';
+import { instalarPepsPractica } from './peps-practica';
 
 function crearActivos(taller: TallerActivos): Activos {
   const A = crearBase(taller) as Activos;
@@ -69,6 +72,9 @@ function crearActivos(taller: TallerActivos): Activos {
   rutasArqueoAnular(A);
   rutasInventarioMod(A);
   rutasAula(A);
+  rutasCartera(A);
+  rutasExtractoArchivo(A);
+  if (A.ES_A2) instalarPepsPractica(A); // solo activos2_app.py lo instala
   return A;
 }
 

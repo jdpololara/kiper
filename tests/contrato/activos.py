@@ -19,7 +19,7 @@ MODULOS = ['archivo_docs', 'arqueo_anular', 'arqueos', 'aula_comun', 'bancos_edi
 # Módulos que ya están portados a Next.js (lib/activos/index.ts): esos se cargan de verdad en Flask; los demás quedan vacíos.
 PORTADOS = ['reportes', 'comercial', 'correccion', 'devoluciones', 'arqueos', 'perfiles', 'portal_sso', 'clave_visible', 'paso_a_paso',
             'edicion_aprendiz', 'conciliacion_rev', 'borrador', 'bancos_edit', 'errores_aprendiz', 'arqueo_anular', 'inventario',
-            'aula_comun']
+            'aula_comun', 'cartera', 'extracto_archivo', 'peps_practica']
 for m in MODULOS:
     if m in PORTADOS:
         continue

@@ -364,3 +364,60 @@ comparar('aula: estado aprendiz', 'GET', '/api/aula/estado')
 comparar('aula: notas aprendiz', 'GET', '/api/aula/notas')
 comparar('aula: talleres aprendiz', 'GET', '/api/aula/talleres')
 comparar('l3: logout final', 'POST', '/api/logout')
+
+# ================================================================ lote 4: cartera, extracto desde archivo
+comparar('l4: login instructor', 'POST', '/api/login', {'username': 'zz_instr', 'password': 'prueba-123'})
+comparar('l4: entrar', 'POST', lambda l: f'/api/instructor/entrar/{emp[l]}')
+comparar('cart: deterioro', 'GET', '/api/cartera/deterioro?corte=2026-11-30')
+comparar('cart: política mala', 'PUT', '/api/cartera/politica', {'pct': [1, 2, 'x', 4, 5]})
+comparar('cart: política corta', 'PUT', '/api/cartera/politica', {'pct': [1, 2, 3]})
+comparar('cart: política fuera', 'PUT', '/api/cartera/politica', {'pct': [1, 2, 3, 4, 101]})
+comparar('cart: política', 'PUT', '/api/cartera/politica', {'pct': [0, '5', 12.5, 30, 60]})
+comparar('cart: deterioro 2', 'GET', '/api/cartera/deterioro?corte=2026-12-31')
+comparar('cart: registrar deterioro', 'POST', '/api/cartera/deterioro', {'corte': '2026-12-31'})
+comparar('cart: deterioro sin ajuste', 'POST', '/api/cartera/deterioro', {'corte': '2026-12-31'})
+comparar('cart: anticipos', 'GET', '/api/cartera/anticipos?corte=2026-12-31')
+fvc = uno("select id from documentos where empresa_id=? and tipo='FV' and forma='credito' and estado='activo' order by id desc limit 1", emp)
+comparar('cart: castigo sin factura', 'POST', '/api/cartera/castigo', {'factura_id': 999999})
+comparar('cart: aplicar tipo malo', 'POST', '/api/cartera/aplicar', {'tipo': 'x'})
+comparar('cart: aplicar sin valor', 'POST', '/api/cartera/aplicar', {'tipo': 'descuento', 'valor': 0})
+if fvc[0]:
+    comparar('cart: descuento de más', 'POST', '/api/cartera/aplicar', lambda l: {'tipo': 'descuento', 'factura_id': fvc[l], 'valor': 999999999})
+    comparar('cart: descuento', 'POST', '/api/cartera/aplicar', lambda l: {'tipo': 'descuento', 'factura_id': fvc[l], 'valor': '1.000', 'fecha': '2026-12-01'})
+    comparar('cart: anticipo aplicar sin saldo', 'POST', '/api/cartera/aplicar', lambda l: {'tipo': 'anticipo', 'factura_id': fvc[l], 'valor': 500})
+    tfv = uno("select tercero_id from documentos where id=?", fvc)
+    comparar('cart: anticipo', 'POST', '/api/cartera/anticipo', lambda l: {'tercero_id': tfv[l], 'valor': 2000, 'medio': 'efectivo', 'fecha': '2026-12-02'})
+    comparar('cart: anticipos 2', 'GET', '/api/cartera/anticipos?corte=2026-12-31')
+    comparar('cart: anticipo aplicar', 'POST', '/api/cartera/aplicar', lambda l: {'tipo': 'anticipo', 'factura_id': fvc[l], 'valor': 1500, 'fecha': '2026-12-03'})
+    comparar('cart: castigo', 'POST', '/api/cartera/castigo', lambda l: {'factura_id': fvc[l], 'fecha': '2026-12-31', 'observaciones': 'No paga'})
+    comparar('cart: castigo otra vez', 'POST', '/api/cartera/castigo', lambda l: {'factura_id': fvc[l], 'fecha': '2026-12-31'})
+comparar('cart: deterioro 3', 'GET', '/api/cartera/deterioro?corte=2026-12-31')
+
+# ---- extracto desde archivo: lectura (sin guardar)
+comparar('ext: leer vacío', 'POST', '/api/extracto_subir/leer', {'renglones': []})
+EXTRACTOS = {
+    'excel con columnas': [['BANCOLOMBIA S.A.'], ['Cuenta de Ahorros No. 123-456789-01'], ['Desde 2026/11/01 Hasta 2026/11/30'], ['Saldo anterior', '$ 1.500.000,00'],
+                           ['Fecha', 'Descripción', 'Débitos', 'Créditos', 'Saldo'], ['03/11', 'Consignación sucursal', '', '250.000,00', '1.750.000,00'],
+                           ['05/11', 'Pago de cheque 0045', '120.000,00', '', '1.630.000,00'], ['30/11', 'Comisión manejo', 15000.5, None, 1614999.5],
+                           ['', 'Saldo final', '', '', '1.614.999,50']],
+    'csv valor con signo': [['Banco de Bogotá - cuenta corriente Nro 0012345678'], ['FECHA', 'CONCEPTO', 'VALOR', 'SALDO'], ['2026-10-02', 'ABONO NOMINA', '3,200,000.00', '4,200,000.00'],
+                            ['2026-10-05', 'RETIRO CAJERO', '-200,000.00', '4,000,000.00'], ['2026-10-31', 'GMF 4X1000', '-800', '3,999,200']],
+    'pdf renglones': [['Davivienda'], ['Número de cuenta', '4567-8901-23'], ['12 nov', 'Transferencia recibida', '$ 80.000', '$ 580.000'], ['15 nov 2026', 'Cuota manejo', '9.900', '570.100'],
+                      ['20-11-26', 'Cheque 12345', '50.000']],
+    'sin saldo ni signo': [['fecha', 'detalle', 'monto'], ['01/09/2026', 'Consignación', '100.000'], ['02/09/2026', 'Pago de cheque', '30.000'], ['28/09/2026', 'Interes ganado', '1.234,56']],
+    'fechas EEUU': [['Date', 'Description', 'Amount', 'Balance'], ['11/15/2026', 'Deposit', '1,000.00', '2,000.00'], ['11/16/2026', 'Withdrawal', '(250.00)', '1,750.00'], [46350, 'serie excel', 10, 1760]],
+    'nada útil': [['hola'], ['mundo', 3]],
+}
+for nom, rr in EXTRACTOS.items():
+    comparar(f'ext: leer {nom}', 'POST', '/api/extracto_subir/leer', {'renglones': rr, 'nombre': f'extracto_2025_{nom}.xlsx', 'pdf': nom.startswith('pdf')})
+if b2[0]:
+    comparar('ext: estado', 'GET', lambda l: f'/api/extracto_subir?banco_id={b2[l]}&periodo=2026-11')
+    comparar('ext: guardar vacío', 'PUT', '/api/extracto_subir', lambda l: {'banco_id': b2[l], 'periodo': '2026-11', 'filas': [{'deb': 0, 'cred': 0}]})
+    comparar('ext: guardar', 'PUT', '/api/extracto_subir', lambda l: {'banco_id': b2[l], 'periodo': '2026-11', 'saldo_inicial': '1.500.000', 'archivo': 'nov.xlsx',
+             'filas': [{'id': 'x1a2b3c4d', 'fecha': '2026-11-05', 'desc': ' Cheque ', 'deb': '120.000', 'cred': 0, 'error': True},
+                       {'id': 'malo!', 'fecha': '2026-11-03', 'desc': 'Consignación', 'deb': 0, 'cred': 250000}]})
+    comparar('ext: estado 2', 'GET', lambda l: f'/api/extracto_subir?banco_id={b2[l]}&periodo=2026-11')
+    comparar('ext: extracto', 'GET', lambda l: f'/api/extracto?banco_id={b2[l]}&periodo=2026-11')
+    comparar('ext: lista', 'GET', '/api/extractos')
+    comparar('ext: conciliación', 'GET', lambda l: f'/api/conciliacion?banco_id={b2[l]}&periodo=2026-11')
+comparar('l4: logout', 'POST', '/api/logout')

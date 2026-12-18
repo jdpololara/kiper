@@ -237,7 +237,7 @@ export function crearBase(taller: TallerActivos) {
     const lid = (await db.run(`INSERT INTO empresas(nombre,nit,direccion,ciudad,telefono,actividad,responsable_iva,fecha_inicio,activa,creado,grupo_id,dueno_id,tocado,ejercicio_id)
       VALUES(?,?,?,?,?,?,?,?,1,?,?,?,0,?) RETURNING id`, gp.nombre, gp.nit, gp.direccion, gp.ciudad, gp.telefono, gp.actividad, gp.responsable_iva,
     gp.fecha_inicio, ahora(), grupo, uid, xid)).id;
-    if (xid) await llenarPractica(lid, xid, uid);
+    if (xid) await S.llenarPractica(lid, xid, uid);
     else await S.clonarLibro(grupo, lid);
     return lid;
   }
@@ -274,7 +274,7 @@ export function crearBase(taller: TallerActivos) {
     for (const r of await db.all(`SELECT e.id, e.dueno_id FROM empresas e JOIN users u ON u.id=e.dueno_id
       WHERE e.ejercicio_id=? AND u.role!='instructor'` + (todas ? '' : ' AND COALESCE(e.tocado,0)=0') + ' ORDER BY e.id', xid)) {
       await S.vaciarLibro(r.id);
-      await llenarPractica(r.id, xid, r.dueno_id);
+      await S.llenarPractica(r.id, xid, r.dueno_id);
       await db.run('UPDATE empresas SET tocado=0 WHERE id=?', r.id);
       n++;
     }
