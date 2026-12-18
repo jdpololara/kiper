@@ -916,9 +916,13 @@ export function rutasReportes(A: Activos) {
     filas.push([], ['#' + cols[0].t, ...cols.slice(1).map((k) => k.t)]);
     const val = (v: unknown, tipo: string): Celda => {
       if (v === null || v === undefined || v === '') return null;
-      if (tipo === 'dinero') return new Flotante(pyRound(Number(v), 2));
+      const r2 = (x: number) => {
+        const r = pyRound(x, 2);
+        return r === 0 && (x < 0 || Object.is(x, -0)) ? -0 : r; // round(-0.0, 2) de Python sigue siendo -0.0
+      };
+      if (tipo === 'dinero') return new Flotante(r2(Number(v)));
       if ((tipo === 'numero' || tipo === 'pct') && typeof v === 'number') {
-        if (tipo === 'pct') return new Flotante(pyRound(v, 2));
+        if (tipo === 'pct') return new Flotante(r2(v));
         return Number.isInteger(v) ? v : new Flotante(v);
       }
       if (typeof v === 'number') return Number.isInteger(v) ? v : new Flotante(v);

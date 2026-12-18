@@ -17,7 +17,8 @@ MODULOS = ['archivo_docs', 'arqueo_anular', 'arqueos', 'aula_comun', 'bancos_edi
            'extracto_archivo', 'firmas_taller', 'inventario', 'maestra', 'medio_pago_doc', 'paso_a_paso', 'peps_practica', 'perfiles', 'portal_sso',
            'practicas_cartera', 'practicas_cierre', 'sencillo']
 # Módulos que ya están portados a Next.js (lib/activos/index.ts): esos se cargan de verdad en Flask; los demás quedan vacíos.
-PORTADOS = ['reportes', 'comercial', 'correccion', 'devoluciones', 'arqueos']
+PORTADOS = ['reportes', 'comercial', 'correccion', 'devoluciones', 'arqueos', 'perfiles', 'portal_sso', 'clave_visible', 'paso_a_paso',
+            'edicion_aprendiz', 'conciliacion_rev', 'borrador', 'bancos_edit']
 for m in MODULOS:
     if m in PORTADOS:
         continue
@@ -47,6 +48,7 @@ def norm(x, k=None):
         if k in ('creado', 'ultimo', 'actualizado', 'abierto', 'cerrado', 'generado') and TS.match(x): return '<ts>'
         if k == 'verificacion': return '<v>'
         x = re.sub(r'doc/\d+', 'doc/<id>', x)
+        x = re.sub(r'(?i)\b(turno) \d+', r'\1 <id>', x)  # los ids de turno no coinciden (SQLite reutiliza el id borrado)
         if k == 'codigo' and re.fullmatch(r'[A-Z2-9]{6}', x): return '<cod>'
         if k == 'cufe': return '<cufe>'
         if k == 'id' and re.fullmatch(r'x[0-9a-f]{8}', x): return '<xid>'

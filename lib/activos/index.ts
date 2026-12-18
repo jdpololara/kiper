@@ -22,6 +22,12 @@ import { rutasComercial } from './comercial';
 import { rutasCorreccion } from './correccion';
 import { rutasDevolucionesMod } from './devoluciones-mod';
 import { rutasArqueos } from './arqueos';
+import { rutasPortal } from './portal';
+import { rutasPasoAPaso } from './paso-a-paso';
+import { rutasEdicionAprendiz } from './edicion-aprendiz';
+import { rutasConciliacionRev } from './conciliacion-rev';
+import { rutasBorrador } from './borrador';
+import { rutasBancosEdit } from './bancos-edit';
 
 function crearActivos(taller: TallerActivos): Activos {
   const A = crearBase(taller) as Activos;
@@ -49,6 +55,12 @@ function crearActivos(taller: TallerActivos): Activos {
   rutasCorreccion(A);
   rutasDevolucionesMod(A);
   rutasArqueos(A);
+  rutasPortal(A); // perfiles, portal_sso y clave_visible
+  rutasPasoAPaso(A);
+  rutasEdicionAprendiz(A);
+  rutasConciliacionRev(A);
+  rutasBorrador(A);
+  rutasBancosEdit(A);
   return A;
 }
 
