@@ -12,7 +12,8 @@ import { ahora, json as jl, num, pesos, type Activos } from './base';
 import { finDeMes } from './documentos';
 
 export const PASOS_CONC = ['punteo', 'clasificar', 'estado', 'asiento', 'verificar'];
-const CAMPOS_ESTADO = ['saldo_extracto', 'transito', 'pendientes', 'errores', 'ajustado_extracto', 'saldo_libros', 'notas_credito', 'notas_debito', 'ajustado_libros'];
+/** Casillas del estado de conciliación (error_empresa le agrega una). Es la misma lista que usa conciliacion_rev. */
+export const CAMPOS_ESTADO = ['saldo_extracto', 'transito', 'pendientes', 'errores', 'ajustado_extracto', 'saldo_libros', 'notas_credito', 'notas_debito', 'ajustado_libros'];
 const vacio = (v: unknown) => v === null || v === undefined || v === '';
 
 export function periodoOk(p: unknown) {
@@ -226,7 +227,7 @@ export function rutasBancos(A: Activos) {
       equipo: await avanceGrupo(c, A.gid(e), await A.bancoExt(bid), periodo), tipo_libro: (await A.infoLibro(c, e)).tipo,
     };
     if (instructor && x) {
-      const sol = A.solucion(libro, ext, libroIni, x.saldo_inicial);
+      const sol = await A.solucion(libro, ext, libroIni, x.saldo_inicial);
       out.solucion = {
         ok_libro: [...sol.ok_libro].sort((a, b) => a - b), ok_ext: [...sol.ok_ext].sort(), clase: sol.clase, estado: sol.estado,
         notas: sol.notas.map((n: Row) => ({ desc: n.desc, deb: n.deb, cred: n.cred })),
@@ -375,7 +376,7 @@ export function rutasBancos(A: Activos) {
     if (!PASOS_CONC.includes(paso)) abort(400, 'Paso desconocido');
     const { e, b, bid, p } = await abrir(c, d);
     const { x, datos, libro, ext, libroIni } = await baseConciliacion(bid, p);
-    const sol = A.solucion(libro, ext, libroIni, x!.saldo_inicial);
+    const sol = await A.solucion(libro, ext, libroIni, x!.saldo_inicial);
     const ids = new Set(libro.map((r) => r.id as number));
     const mio = datosDe(datos, A.trabajador(c, e));
     if (!mio.pasos) mio.pasos = {};

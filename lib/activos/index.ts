@@ -35,6 +35,8 @@ import { rutasAula } from './aula';
 import { rutasCartera } from './cartera';
 import { rutasExtractoArchivo } from './extracto-archivo';
 import { instalarPepsPractica } from './peps-practica';
+import { rutasErrorEmpresa } from './error-empresa';
+import { rutasCorrigeTodo } from './corrige-todo';
 
 function crearActivos(taller: TallerActivos): Activos {
   const A = crearBase(taller) as Activos;
@@ -74,6 +76,8 @@ function crearActivos(taller: TallerActivos): Activos {
   rutasAula(A);
   rutasCartera(A);
   rutasExtractoArchivo(A);
+  rutasErrorEmpresa(A);
+  rutasCorrigeTodo(A);
   if (A.ES_A2) instalarPepsPractica(A); // solo activos2_app.py lo instala
   return A;
 }

@@ -421,3 +421,41 @@ if b2[0]:
     comparar('ext: lista', 'GET', '/api/extractos')
     comparar('ext: conciliación', 'GET', lambda l: f'/api/conciliacion?banco_id={b2[l]}&periodo=2026-11')
 comparar('l4: logout', 'POST', '/api/logout')
+
+# ================================================================ lote 5: error de la empresa, corrige todo (cambiar tipo)
+comparar('l5: login instructor', 'POST', '/api/login', {'username': 'zz_instr', 'password': 'prueba-123'})
+comparar('l5: entrar', 'POST', lambda l: f'/api/instructor/entrar/{emp[l]}')
+if b2[0]:
+    comparar('ee: revisar punteo', 'POST', '/api/conciliacion/revisar', lambda l: {'banco_id': b2[l], 'periodo': '2026-11', 'paso': 'punteo', 'ok_libro': [], 'ok_ext': []})
+    comparar('ee: revisar estado', 'POST', '/api/conciliacion/revisar', lambda l: {'banco_id': b2[l], 'periodo': '2026-11', 'paso': 'estado', 'estado_val': {'saldo_extracto': 1}})
+    comparar('ee: conciliación', 'GET', lambda l: f'/api/conciliacion?banco_id={b2[l]}&periodo=2026-11')
+comparar('ct: borr modo', 'PUT', '/api/instructor/borrador_aprendiz', {'activo': True})
+comparar('ct: borr enviar', 'POST', '/api/borradores/enviar', {'todos': True})
+comparar('ct: tipos no existe', 'GET', '/api/documentos/999999/tipos')
+for t in ['FV', 'POS', 'FC', 'RC', 'CE', 'CC', 'AF']:
+    dd = uno(f"select max(id) from documentos where empresa_id=? and tipo='{t}' and estado='activo'", emp)
+    if dd[0]:
+        comparar(f'ct: tipos {t}', 'GET', lambda l: f'/api/documentos/{dd[l]}/tipos')
+rc = uno("select max(id) from documentos where empresa_id=? and tipo='RC' and estado='activo'", emp)
+if rc[0]:
+    comparar('ct: tipo malo', 'POST', lambda l: f'/api/documentos/{rc[l]}/cambiar_tipo', {'tipo': 'zz'})
+    comparar('ct: RC a CE volteado', 'POST', lambda l: f'/api/documentos/{rc[l]}/cambiar_tipo', {'tipo': 'ce', 'voltear': True, 'observaciones': 'era pago [Corregido x]'})
+    comparar('ct: doc tras cambio', 'GET', lambda l: f'/api/documentos/{rc[l]}')
+cc = uno("select max(id) from documentos where empresa_id=? and tipo='CC' and estado='activo'", emp)
+if cc[0]:
+    comparar('ct: CC a NB', 'POST', lambda l: f'/api/documentos/{cc[l]}/cambiar_tipo', {'tipo': 'NB'})
+_fa, _fb = comparar('ct: FC nueva', 'POST', '/api/documentos/FC', lambda l: {'fecha': '2026-11-20', 'tercero_id': prov[l], 'forma': 'credito', 'items': [{'producto_id': p2[l], 'cantidad': 4, 'precio': 3000, 'iva': 19}]})
+_va, _vb = comparar('ct: FV nueva', 'POST', '/api/documentos/FV', lambda l: {'fecha': '2026-11-21', 'tercero_id': cli[l], 'forma': 'credito', 'items': [{'producto_id': p1[l], 'cantidad': 1}]})
+fc = Par((_fa[1] or {}).get('id'), (_fb[1] or {}).get('id'))
+if fc[0]:
+    comparar('ct: FC a FV', 'POST', lambda l: f'/api/documentos/{fc[l]}/cambiar_tipo', {'tipo': 'FV'})
+    comparar('ct: FC a FV con productos', 'POST', lambda l: f'/api/documentos/{fc[l]}/cambiar_tipo', lambda l: {'tipo': 'FV', 'forma': 'credito', 'items': [{'producto_id': p2[l], 'cantidad': 2}], 'observaciones': 'era venta'})
+    comparar('ct: doc FC→FV', 'GET', lambda l: f'/api/documentos/{fc[l]}')
+fv = Par((_va[1] or {}).get('id'), (_vb[1] or {}).get('id'))
+if fv[0]:
+    comparar('ct: FV a POS', 'POST', lambda l: f'/api/documentos/{fv[l]}/cambiar_tipo', {'tipo': 'POS', 'medio': 'tarjeta_debito'})
+    comparar('ct: FV a POS con productos', 'POST', lambda l: f'/api/documentos/{fv[l]}/cambiar_tipo', lambda l: {'tipo': 'POS', 'medio': 'efectivo', 'items': [{'producto_id': p1[l], 'cantidad': 1}], 'retencion_pct': 1})
+    comparar('ct: doc FV→POS', 'GET', lambda l: f'/api/documentos/{fv[l]}')
+comparar('ct: kardex', 'GET', '/api/inv/items')
+comparar('ct: balance', 'GET', '/api/reportes/balance_prueba?desde=2026-01-01&hasta=2026-12-31')
+comparar('l5: logout', 'POST', '/api/logout')

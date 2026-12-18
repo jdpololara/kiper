@@ -9,20 +9,19 @@ import { abort, error, json, type Ctx } from '@/lib/server/taller-app';
 import { ahora, json as jl, miles, num, type Activos } from './base';
 import { asegurarCuenta } from './documentos';
 import { DENOMINACIONES } from './pos';
-import { PASOS_CONC as PASOS, datosDe, periodoOk } from './bancos';
+import { CAMPOS_ESTADO, PASOS_CONC as PASOS, datosDe, periodoOk } from './bancos';
 import { cuerpo, intONull, llamar } from './util';
 
-const CAMPOS = ['saldo_extracto', 'transito', 'pendientes', 'errores', 'ajustado_extracto', 'saldo_libros', 'notas_credito', 'notas_debito', 'ajustado_libros'];
-const EXPLICA_CLASE: Record<string, string> = {
+export const EXPLICA_CLASE: Record<string, string> = {
   transito: 'Consignación en tránsito: la empresa ya la registró (entra en el libro) pero el banco todavía no la muestra. Se SUMA al saldo del extracto.',
   pendiente: 'Cheque o pago pendiente de cobro: la empresa ya lo registró como salida pero el banco todavía no lo ha pagado. Se RESTA del saldo del extracto.',
   nd: 'Nota débito: el banco cobró algo (comisión, cuota de manejo, GMF 4x1000, chequera…) que la empresa no ha registrado. Se RESTA del saldo de libros y se registra con un asiento (crédito al banco).',
   nc: 'Nota crédito: el banco abonó algo (intereses, una transferencia o consignación directa de un cliente) que la empresa no ha registrado. Se SUMA al saldo de libros y se registra con un asiento (débito al banco).',
   error: 'Error del banco: el banco se equivocó (por ejemplo cobró un cheque que no es de la empresa). No se registra en libros: se le pide al banco que lo corrija.',
 };
-const NOMBRE_CLASE: Record<string, string> = { transito: 'Consignación en tránsito', pendiente: 'Cheque o pago pendiente de cobro', nd: 'Nota débito no registrada',
+export const NOMBRE_CLASE: Record<string, string> = { transito: 'Consignación en tránsito', pendiente: 'Cheque o pago pendiente de cobro', nd: 'Nota débito no registrada',
   nc: 'Nota crédito no registrada', error: 'Error del banco', '': '(sin clasificar)' };
-const EXPLICA_CAMPO: Record<string, [string, string]> = {
+export const EXPLICA_CAMPO: Record<string, [string, string]> = {
   saldo_extracto: ['Saldo según extracto', 'Saldo final del extracto: saldo anterior + créditos − débitos del banco.'],
   transito: ['(+) Consignaciones en tránsito', 'Suma de las consignaciones que están en el libro y no en el extracto.'],
   pendientes: ['(−) Cheques y pagos pendientes', 'Suma de los cheques o pagos que están en el libro y el banco no ha pagado.'],
@@ -87,7 +86,7 @@ export function rutasConciliacionRev(A: Activos) {
     const periodo = periodoOk(periodo0);
     const base = await A.baseConciliacion(bid, periodo);
     if (!base.x) abort(400, 'No hay extracto de ese mes para esa cuenta');
-    const sol = A.solucion(base.libro, base.ext, base.libroIni, base.x.saldo_inicial);
+    const sol = await A.solucion(base.libro, base.ext, base.libroIni, base.x.saldo_inicial);
     const uid = e.dueno_id ?? null;
     const mio = uid ? ((base.datos.u || {})[String(uid)] || {}) : {};
     return { e, b, periodo, x: base.x, datos: base.datos as Row, fila: base.fila as Row | null, libroF: base.libro as Row[], ext: base.ext as Row[], libroIni: base.libroIni as number, sol, uid, mio: mio as Row };
@@ -208,7 +207,7 @@ export function rutasConciliacionRev(A: Activos) {
     }
     // 3. estado
     const val = mio.estado_val || {};
-    const estado = CAMPOS.map((k) => {
+    const estado = CAMPOS_ESTADO.map((k) => {
       const puso = val[k] ?? null;
       return { campo: k, nombre: EXPLICA_CAMPO[k][0], puso, correcto: sol.estado[k], bien: !vacio(puso) && pyRound(num(puso)) === pyRound(sol.estado[k]), explica: EXPLICA_CAMPO[k][1] };
     });
@@ -352,7 +351,7 @@ export function rutasConciliacionRev(A: Activos) {
         mio.ok_ext = ordenTxt(sol.ok_ext);
         datos.ok_libro_ref = ordenNum([...(datos.ok_libro_ref || []), ...sol.ok_libro]);
       } else if (paso === 'clasificar') mio.clase = { ...sol.clase };
-      else if (paso === 'estado') mio.estado_val = Object.fromEntries(CAMPOS.map((k) => [k, pyRound(sol.estado[k])]));
+      else if (paso === 'estado') mio.estado_val = Object.fromEntries(CAMPOS_ESTADO.map((k) => [k, pyRound(sol.estado[k])]));
       else if (paso === 'asiento') mio.asiento = propuestaAsiento(sol, b);
       else if (paso === 'verificar') mio.verif_val = pyRound(sol.estado.ajustado_libros);
       const [ok] = A.revisarPaso(paso, mio, sol, b, ids());

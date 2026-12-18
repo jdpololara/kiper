@@ -19,7 +19,8 @@ MODULOS = ['archivo_docs', 'arqueo_anular', 'arqueos', 'aula_comun', 'bancos_edi
 # Módulos que ya están portados a Next.js (lib/activos/index.ts): esos se cargan de verdad en Flask; los demás quedan vacíos.
 PORTADOS = ['reportes', 'comercial', 'correccion', 'devoluciones', 'arqueos', 'perfiles', 'portal_sso', 'clave_visible', 'paso_a_paso',
             'edicion_aprendiz', 'conciliacion_rev', 'borrador', 'bancos_edit', 'errores_aprendiz', 'arqueo_anular', 'inventario',
-            'aula_comun', 'cartera', 'extracto_archivo', 'peps_practica']
+            'aula_comun', 'cartera', 'extracto_archivo', 'peps_practica',
+            'error_empresa', 'corrige_todo']
 for m in MODULOS:
     if m in PORTADOS:
         continue
@@ -106,6 +107,7 @@ def comparar(nombre, m, ruta, datos=None, files=None, solo_estado=False, binario
     d_ = lambda l: datos(l) if callable(datos) else datos
     a, b = F.req(m, r_(0), d_(0), files), N.req(m, r_(1), d_(1), files)
     total += 1
+    if os.environ.get('VER') and re.search(os.environ['VER'], nombre): print('VER', nombre, a[0], json.dumps(a[1], ensure_ascii=False)[:300], '|', b[0], json.dumps(b[1], ensure_ascii=False)[:300])
     if zip_: ok = a[0] == b[0] and contenido_zip(a[3]) == contenido_zip(b[3])
     elif binario: ok = a[0] == b[0] and a[3] == b[3]
     elif solo_estado or (a[0] >= 400 and a[1] is None): ok = a[0] == b[0]
