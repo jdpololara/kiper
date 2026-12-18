@@ -20,7 +20,7 @@ MODULOS = ['archivo_docs', 'arqueo_anular', 'arqueos', 'aula_comun', 'bancos_edi
 PORTADOS = ['reportes', 'comercial', 'correccion', 'devoluciones', 'arqueos', 'perfiles', 'portal_sso', 'clave_visible', 'paso_a_paso',
             'edicion_aprendiz', 'conciliacion_rev', 'borrador', 'bancos_edit', 'errores_aprendiz', 'arqueo_anular', 'inventario',
             'aula_comun', 'cartera', 'extracto_archivo', 'peps_practica',
-            'error_empresa', 'corrige_todo', 'medio_pago_doc', 'firmas_taller']
+            'error_empresa', 'corrige_todo', 'medio_pago_doc', 'firmas_taller', 'sencillo']
 for m in MODULOS:
     if m in PORTADOS:
         continue
@@ -54,6 +54,8 @@ def norm(x, k=None):
         x = re.sub(r'(?i)\b(turno) \d+', r'\1 <id>', x)  # los ids de turno no coinciden (SQLite reutiliza el id borrado)
         if k == 'codigo' and re.fullmatch(r'[A-Z2-9]{6}', x): return '<cod>'
         if k == 'cufe': return '<cufe>'
+        if k == 'ruta' and re.fullmatch(r'#/\w+/\d+', x): return re.sub(r'\d+$', '<id>', x)
+        if k == 'id' and re.fullmatch(r'c\d+', x): return 'c<id>'
         if k == 'temporal' and re.fullmatch(r'aula\d{4}', x): return '<temporal>'
         if k == 'id' and re.fullmatch(r'x[0-9a-f]{8}', x): return '<xid>'
         if k in ('logo',) and x: return '<logo>'

@@ -13,8 +13,9 @@ import { abort, error, HttpError, json, type Ctx } from '@/lib/server/taller-app
 import { ahora, hoy, json as jl, miles, pesos, type Activos } from './base';
 import { NOMBRE_DOC } from './constantes';
 
-const COMERCIALES = ['FV', 'POS', 'FC'];
-const SIMPLES = ['RC', 'CE', 'CONS', 'CC', 'NB'];
+/** Mutables: sencillo.py les suma DS y las notas débito. */
+export const COMERCIALES = ['FV', 'POS', 'FC'];
+export const SIMPLES = ['RC', 'CE', 'CONS', 'CC', 'NB'];
 const MEDIOS_POS = ['efectivo', 'tarjeta_debito', 'tarjeta_credito', 'transferencia'];
 const NATURALEZA_CREDITO = ['2', '3', '4', '1592', '1399', '1698', '1597', '1299', '1499'];
 const MARCAS = /\s*\[(Corregido|Anulado|Tipo cambiado|Productos corregidos)[^\]]*\]/g;
