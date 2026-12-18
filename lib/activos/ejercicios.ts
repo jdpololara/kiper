@@ -117,7 +117,7 @@ export function rutasEjercicios(A: Activos) {
       const ok = items.filter((i) => i.ok).length;
       return { correctas: ok, total: items.length, items, cuadro: items.length > 0 && ok === items.length };
     }
-    const clave = await clavePuntos(c, ej);
+    const clave = await A.clavePuntos(c, ej);
     if (clave === null) return { correctas: 0, total: 0, items: [], sin_clave: true };
     let mio = libroId ? await puntosLibro(libroId, ej.hasta) : {};
     if (!Object.keys(clave).some((k) => k[0] === 'k')) mio = Object.fromEntries(Object.entries(mio).filter(([k]) => k[0] !== 'k')); // claves viejas sin kárdex
@@ -320,7 +320,7 @@ export function rutasEjercicios(A: Activos) {
     await A.instructor(c);
     const ej = await db.get('SELECT * FROM ejercicios WHERE id=?', Number(c.params.xid));
     if (!ej) abort(404);
-    const puntos = (await clavePuntos(c, { ...ej })) || {};
+    const puntos = (await A.clavePuntos(c, { ...ej })) || {};
     const filas: Celda[][] = [[`#Clave · ${ej.titulo}`], [`Saldos con corte al ${ej.hasta}. Puede cambiar los valores o agregar filas y volver a subir el archivo como clave.`], [],
       ['#Tipo', 'Código', 'Nombre', 'Saldo débito', 'Saldo crédito']];
     for (const k of Object.keys(puntos).sort(cmp)) {

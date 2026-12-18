@@ -52,7 +52,11 @@ export class TallerApp {
   antes: ((c: Ctx) => Promise<Response | void>)[] = [];
   despues: ((c: Ctx, r: Response) => Promise<Response | void>)[] = [];
 
-  constructor(public opts: { schema: Taller; cookie: string; base: string }) {}
+  /** opts.mensajes: textos de abort() sin mensaje (Activos usa los de werkzeug, como su errorhandler). */
+  constructor(public opts: { schema: Taller; cookie: string; base: string; mensajes?: Record<number, string> }) {}
+  private defecto(status: number) {
+    return this.opts.mensajes?.[status] ?? (status === 404 ? 'No encontrado.' : status === 403 ? 'No tienes acceso.' : 'Error');
+  }
 
   route(metodo: string, patron: string, fn: Manejador, nombre?: string) {
     const nombres: string[] = [];
@@ -96,7 +100,7 @@ export class TallerApp {
     const r = candidatas.find((x) => x.metodo === req.method) ?? (req.method === 'HEAD' ? candidatas.find((x) => x.metodo === 'GET') : undefined);
     if (!r) {
       if (candidatas.length) return error('Método no permitido.', 405);
-      return ruta.startsWith('/api/') ? error('No encontrado.', 404) : new Response('No encontrado', { status: 404 });
+      return ruta.startsWith('/api/') ? error(this.defecto(404), 404) : new Response('No encontrado', { status: 404 });
     }
     const m = ruta.match(r.re)!;
     const params = Object.fromEntries(r.nombres.map((n, i) => [n, decodeURIComponent(m[i + 1])]));
@@ -137,7 +141,7 @@ export class TallerApp {
       if (e instanceof Deshacer) resp = e.resp;
       else if (e instanceof HttpError) {
         resp = ruta.startsWith('/api/') || e.status !== 404
-          ? error(e.mensaje ?? (e.status === 404 ? 'No encontrado.' : e.status === 403 ? 'No tienes acceso.' : 'Error'), e.status)
+          ? error(e.mensaje ?? this.defecto(e.status), e.status)
           : new Response('No encontrado', { status: 404 });
       } else throw e;
     }

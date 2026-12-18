@@ -199,7 +199,8 @@ export function rutasDocumentos(A: Activos) {
   }
 
   // ---------------------------------------------------------------- documentos y asientos
-  async function siguienteNumero(eid: number, tipo: keyof typeof PREFIJO) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async function siguienteNumero(eid: number, tipo: keyof typeof PREFIJO, _c?: Ctx) {
     let n = 0;
     for (const r of await db.all('SELECT numero FROM documentos WHERE empresa_id=? AND tipo=?', eid, tipo)) {
       const m = /(\d+)$/.exec(r.numero || '');
@@ -217,7 +218,7 @@ export function rutasDocumentos(A: Activos) {
     if (!lineas.length && !vacio) abort(400, 'El documento no tiene valores');
     const cab: Row = { ...(cabecera || {}) };
     const g = (k: string, d: unknown = null) => (k in cab ? cab[k] : d);
-    const numero = await siguienteNumero(eid, tipo as keyof typeof PREFIJO);
+    const numero = await A.siguienteNumero(eid, tipo as keyof typeof PREFIJO, c);
     const did = (await db.run(`INSERT INTO documentos(empresa_id,tipo,numero,fecha,tercero_id,forma,medio,banco_id,referencia,subtotal,iva,retencion,total,aplica_a,detalle,observaciones,usuario_id,creado)
       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
     eid, tipo, numero, fecha, g('tercero_id'), g('forma'), g('medio'), g('banco_id'), referencia, g('subtotal', 0), g('iva', 0), g('retencion', 0),

@@ -16,14 +16,16 @@ MODULOS = ['archivo_docs', 'arqueo_anular', 'arqueos', 'aula_comun', 'bancos_edi
            'comercial', 'conciliacion_rev', 'correccion', 'corrige_todo', 'devoluciones', 'edicion_aprendiz', 'error_empresa', 'errores_aprendiz',
            'extracto_archivo', 'firmas_taller', 'inventario', 'maestra', 'medio_pago_doc', 'paso_a_paso', 'peps_practica', 'perfiles', 'portal_sso',
            'practicas_cartera', 'practicas_cierre', 'sencillo']
-if not os.environ.get('MODULOS'):
-    for m in MODULOS:
-        mod = types.ModuleType(m)
-        mod.instalar = lambda *a, **k: None
-        mod.crear = lambda *a, **k: None
-        sys.modules[m] = mod
-    import reportes  # noqa: E402  (asegurar_cuenta sí hace falta; sus rutas no)
-    reportes.instalar = lambda *a, **k: None
+# Módulos que ya están portados a Next.js (lib/activos/index.ts): esos se cargan de verdad en Flask; los demás quedan vacíos.
+PORTADOS = ['reportes', 'comercial', 'correccion', 'devoluciones', 'arqueos']
+for m in MODULOS:
+    if m in PORTADOS:
+        continue
+    mod = types.ModuleType(m)
+    mod.instalar = lambda *a, **k: None
+    mod.crear = lambda *a, **k: None
+    mod.aplicar = lambda *a, **k: None
+    sys.modules[m] = mod
 import importlib.util  # noqa: E402
 _spec = importlib.util.spec_from_file_location('activos_app', os.path.join(CARPETA, 'activos2_app.py' if TALLER == 'activos2' else 'activos_app.py'))
 flaskapp = importlib.util.module_from_spec(_spec); sys.modules['activos_app'] = flaskapp; _spec.loader.exec_module(flaskapp)
@@ -42,7 +44,9 @@ def norm(x, k=None):
     if isinstance(x, list):
         return [norm(v) for v in x]
     if isinstance(x, str):
-        if k in ('creado', 'ultimo', 'actualizado', 'abierto', 'cerrado') and TS.match(x): return '<ts>'
+        if k in ('creado', 'ultimo', 'actualizado', 'abierto', 'cerrado', 'generado') and TS.match(x): return '<ts>'
+        if k == 'verificacion': return '<v>'
+        x = re.sub(r'doc/\d+', 'doc/<id>', x)
         if k == 'codigo' and re.fullmatch(r'[A-Z2-9]{6}', x): return '<cod>'
         if k == 'cufe': return '<cufe>'
         if k == 'id' and re.fullmatch(r'x[0-9a-f]{8}', x): return '<xid>'
@@ -102,6 +106,14 @@ def comparar(nombre, m, ruta, datos=None, files=None, solo_estado=False, binario
     elif binario: ok = a[0] == b[0] and a[3] == b[3]
     elif solo_estado or (a[0] >= 400 and a[1] is None): ok = a[0] == b[0]
     else: ok = a[0] == b[0] and norm(a[1]) == norm(b[1])
+    if not ok and zip_:
+        za, zb = contenido_zip(a[3]), contenido_zip(b[3])
+        if not (isinstance(za, dict) and isinstance(zb, dict)): print('   zip: no es zip', type(za), type(zb), a[3][:200], b[3][:200])
+        for n in sorted(set(za) | set(zb)) if isinstance(za, dict) and isinstance(zb, dict) else []:
+            x, y = za.get(n, b''), zb.get(n, b'')
+            if x != y:
+                i = next((k for k in range(min(len(x), len(y))) if x[k] != y[k]), min(len(x), len(y)))
+                print(f'   zip {n}: flask …{x[max(0, i - 150):i + 150]!r}\n   zip {n}: next  …{y[max(0, i - 150):i + 150]!r}')
     if not ok:
         fallas += 1
         da, db_ = json.dumps(norm(a[1]), ensure_ascii=False, sort_keys=True), json.dumps(norm(b[1]), ensure_ascii=False, sort_keys=True)
@@ -136,4 +148,5 @@ ficha = uno("select ficha_id from empresas where id=?", grupo)
 print(f'taller {TALLER}: aprendiz {ap}, empresa {grupo}, ficha {ficha}')
 
 exec(open(os.path.join(AQUI, 'activos_casos.py'), encoding='utf-8').read())
+exec(open(os.path.join(AQUI, 'activos_modulos.py'), encoding='utf-8').read())
 print(f'COMPARACIONES {total}  FALLAS {fallas}')

@@ -66,7 +66,16 @@ export type Activos = ReturnType<typeof crearBase> & Record<string, any>;
 export function crearBase(taller: TallerActivos) {
   const ES_A2 = taller === 'activos2';
   const BASE = ES_A2 ? '/activos2/' : '/activos/';
-  const app = new TallerApp({ schema: taller, cookie: ES_A2 ? 'a2_sesion' : 'activos1_sesion', base: BASE });
+  // S: el objeto del taller (el mismo que se devuelve). Las llamadas internas pasan por S para que los módulos puedan
+  // reemplazar funciones, como en Python reemplazaban la global del módulo (ns["clonar_libro"] = ...).
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let S: any = null;
+  const app = new TallerApp({ schema: taller, cookie: ES_A2 ? 'a2_sesion' : 'activos1_sesion', base: BASE, mensajes: {
+    400: 'The browser (or proxy) sent a request that this server could not understand.',
+    401: "The server could not verify that you are authorized to access the URL requested. You either supplied the wrong credentials (e.g. a bad password), or your browser doesn't understand how to supply the credentials required.",
+    403: "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server.",
+    404: 'The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.',
+  } });
   // Cuentas que cada taller usó desde el comienzo (las claves de los ejercicios ya hechos dependen de ellas)
   const CT = ES_A2
     ? { ventas: '413595', iva_gen: '240805', iva_desc: '240810', costo_venta: '613595' }
@@ -135,7 +144,7 @@ export function crearBase(taller: TallerActivos) {
   }
 
   async function vaciarLibro(eid: number) {
-    for (const t of TABLAS_LIBRO) await db.run(`DELETE FROM ${t} WHERE empresa_id=?`, eid);
+    for (const t of S.TABLAS_LIBRO) await db.run(`DELETE FROM ${t} WHERE empresa_id=?`, eid);
   }
 
   /** Copia cuentas, terceros, bancos, productos, documentos y asientos de una empresa en otra (ids nuevos).
@@ -229,7 +238,7 @@ export function crearBase(taller: TallerActivos) {
       VALUES(?,?,?,?,?,?,?,?,1,?,?,?,0,?) RETURNING id`, gp.nombre, gp.nit, gp.direccion, gp.ciudad, gp.telefono, gp.actividad, gp.responsable_iva,
     gp.fecha_inicio, ahora(), grupo, uid, xid)).id;
     if (xid) await llenarPractica(lid, xid, uid);
-    else await clonarLibro(grupo, lid);
+    else await S.clonarLibro(grupo, lid);
     return lid;
   }
 
@@ -252,7 +261,7 @@ export function crearBase(taller: TallerActivos) {
   async function llenarPractica(lid: number, xid: number, uid: number) {
     const base = await basePractica(xid);
     const u = await db.get('SELECT role FROM users WHERE id=?', uid);
-    if (base && base !== lid && !(u && u.role === 'instructor')) await clonarLibro(base, lid, true);
+    if (base && base !== lid && !(u && u.role === 'instructor')) await S.clonarLibro(base, lid, true);
     else await libroEnBlanco(lid);
     if ((await xidsPracticaSinDatos()).has(xid) && !(u && u.role === 'instructor')) {
       await db.run('DELETE FROM productos WHERE empresa_id=?', lid);
@@ -264,7 +273,7 @@ export function crearBase(taller: TallerActivos) {
     let n = 0;
     for (const r of await db.all(`SELECT e.id, e.dueno_id FROM empresas e JOIN users u ON u.id=e.dueno_id
       WHERE e.ejercicio_id=? AND u.role!='instructor'` + (todas ? '' : ' AND COALESCE(e.tocado,0)=0') + ' ORDER BY e.id', xid)) {
-      await vaciarLibro(r.id);
+      await S.vaciarLibro(r.id);
       await llenarPractica(r.id, xid, r.dueno_id);
       await db.run('UPDATE empresas SET tocado=0 WHERE id=?', r.id);
       n++;
@@ -280,8 +289,8 @@ export function crearBase(taller: TallerActivos) {
   /** Los libros que su dueño todavía no ha tocado se vuelven a copiar de la plantilla (así reciben los cambios del instructor). */
   async function resincronizarLibros(grupo: number) {
     for (const r of await db.all('SELECT id FROM empresas WHERE grupo_id=? AND COALESCE(tocado,0)=0 AND ejercicio_id IS NULL ORDER BY id', grupo)) {
-      await vaciarLibro(r.id);
-      await clonarLibro(grupo, r.id);
+      await S.vaciarLibro(r.id);
+      await S.clonarLibro(grupo, r.id);
     }
   }
 
@@ -299,13 +308,13 @@ export function crearBase(taller: TallerActivos) {
     const xp = e.ejercicio_id;
     const aps = () => db.all("SELECT id, nombre, username FROM users WHERE empresa_id=? AND role='aprendiz' ORDER BY nombre", grupo);
     if (u0.role === 'instructor' && xp) {
-      const lst = [{ clave: 'clave', nombre: 'Mi práctica (punto de partida de los aprendices)', id: await libroDe(grupo, u0.id, false, xp) }];
-      for (const u of await aps()) lst.push({ clave: String(u.id), nombre: `Práctica de ${u.nombre || u.username}`, id: await libroDe(grupo, u.id, false, xp) });
+      const lst = [{ clave: 'clave', nombre: 'Mi práctica (punto de partida de los aprendices)', id: await S.libroDe(grupo, u0.id, false, xp) }];
+      for (const u of await aps()) lst.push({ clave: String(u.id), nombre: `Práctica de ${u.nombre || u.username}`, id: await S.libroDe(grupo, u.id, false, xp) });
       out.libros = lst;
     } else if (u0.role === 'instructor') {
       const lst = [{ clave: 'plantilla', nombre: 'Plantilla del grupo (lo que reciben los aprendices)', id: grupo },
-        { clave: 'clave', nombre: 'Mi libro (para hacer el ejercicio)', id: await libroDe(grupo, u0.id, false) }];
-      for (const u of await aps()) lst.push({ clave: String(u.id), nombre: `Libro de ${u.nombre || u.username}`, id: await libroDe(grupo, u.id, false) });
+        { clave: 'clave', nombre: 'Mi libro (para hacer el ejercicio)', id: await S.libroDe(grupo, u0.id, false) }];
+      for (const u of await aps()) lst.push({ clave: String(u.id), nombre: `Libro de ${u.nombre || u.username}`, id: await S.libroDe(grupo, u.id, false) });
       out.libros = lst;
     }
     return out;
@@ -352,16 +361,16 @@ export function crearBase(taller: TallerActivos) {
       grupo = r ? r.gr : null;
     } else {
       grupo = u.empresa_id;
-      eid = grupo ? await libroDe(grupo, u.id) : null;
+      eid = grupo ? await S.libroDe(grupo, u.id) : null;
     }
     const xp = c.sesion.practica as number | undefined;
     if (xp && grupo) {
-      const ejs = await ejerciciosDe(c, grupo, u.role !== 'instructor' && !corrigiendo(c));
+      const ejs: Row[] = await S.ejerciciosDe(c, grupo, u.role !== 'instructor' && !corrigiendo(c));
       if (ejs.some((x) => x.id === xp && (u.role === 'instructor' || x.practica_activa || corrigiendo(c)))) {
         const ver = u.role === 'instructor' ? c.sesion.practica_ver : null;
-        if (ver && (await db.get("SELECT 1 FROM users WHERE id=? AND empresa_id=? AND role='aprendiz'", ver, grupo))) return libroDe(grupo, ver as number, true, xp);
+        if (ver && (await db.get("SELECT 1 FROM users WHERE id=? AND empresa_id=? AND role='aprendiz'", ver, grupo))) return S.libroDe(grupo, ver as number, true, xp);
         delete c.sesion.practica_ver;
-        return libroDe(grupo, u.id, true, xp);
+        return S.libroDe(grupo, u.id, true, xp);
       }
       delete c.sesion.practica;
     }
@@ -370,7 +379,7 @@ export function crearBase(taller: TallerActivos) {
 
   /** Empresa sobre la que se trabaja (g.emp). El instructor la elige; el aprendiz tiene la suya. */
   async function empresaActual(c: Ctx): Promise<Row> {
-    const eid = await eidSesion(c, yo(c));
+    const eid = await S.eidSesion(c, yo(c));
     if (!eid) abort(400, 'Elija una empresa');
     const e = await db.get('SELECT * FROM empresas WHERE id=?', eid);
     if (!e) abort(404, 'Empresa no encontrada');
@@ -394,10 +403,12 @@ export function crearBase(taller: TallerActivos) {
     }, undefined);
   });
 
-  return {
-    taller, ES_A2, BASE, NOMBRE_TALLER: ES_A2 ? 'Activos II' : 'Activos I', VERSION: '3.6', app, CT, PUC: PUC[taller],
+  const base = {
+    taller, ES_A2, BASE, TABLAS_LIBRO: [...TABLAS_LIBRO] as string[], NOMBRE_TALLER: ES_A2 ? 'Activos II' : 'Activos I', VERSION: '3.6', app, CT, PUC: PUC[taller],
     usuario, yo, login, instructor, corrigiendo, correctorNombre, puedeCorregir, permisos, exige,
     gid, fichaActual, fichaDeEmpresa, vaciarLibro, clonarLibro, libroDe, basePractica, llenarPractica, resincronizarPracticas,
     libroEnBlanco, resincronizarLibros, infoLibro, asegurarAdmin, bancoExt, bancoEnLibro, trabajador, ejerciciosDe, eidSesion, empresaActual,
   };
+  S = base;
+  return base;
 }

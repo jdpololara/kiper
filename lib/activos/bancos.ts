@@ -226,7 +226,7 @@ export function rutasBancos(A: Activos) {
       equipo: await avanceGrupo(c, A.gid(e), await A.bancoExt(bid), periodo), tipo_libro: (await A.infoLibro(c, e)).tipo,
     };
     if (instructor && x) {
-      const sol = solucion(libro, ext, libroIni, x.saldo_inicial);
+      const sol = A.solucion(libro, ext, libroIni, x.saldo_inicial);
       out.solucion = {
         ok_libro: [...sol.ok_libro].sort((a, b) => a - b), ok_ext: [...sol.ok_ext].sort(), clase: sol.clase, estado: sol.estado,
         notas: sol.notas.map((n: Row) => ({ desc: n.desc, deb: n.deb, cred: n.cred })),
@@ -375,7 +375,7 @@ export function rutasBancos(A: Activos) {
     if (!PASOS_CONC.includes(paso)) abort(400, 'Paso desconocido');
     const { e, b, bid, p } = await abrir(c, d);
     const { x, datos, libro, ext, libroIni } = await baseConciliacion(bid, p);
-    const sol = solucion(libro, ext, libroIni, x!.saldo_inicial);
+    const sol = A.solucion(libro, ext, libroIni, x!.saldo_inicial);
     const ids = new Set(libro.map((r) => r.id as number));
     const mio = datosDe(datos, A.trabajador(c, e));
     if (!mio.pasos) mio.pasos = {};
@@ -383,7 +383,7 @@ export function rutasBancos(A: Activos) {
     // los pasos anteriores deben seguir bien
     for (const prev of PASOS_CONC.slice(0, PASOS_CONC.indexOf(paso))) {
       if (prev === 'verificar') continue;
-      if (!revisarPaso(prev, mio, sol, b, ids)[0]) {
+      if (!A.revisarPaso(prev, mio, sol, b, ids)[0]) {
         if (!pasos[prev]) pasos[prev] = {};
         pasos[prev].ok = false;
         await guardarDatos(c, e.id, bid, p, datos);
@@ -391,7 +391,7 @@ export function rutasBancos(A: Activos) {
       }
     }
     if (paso === 'verificar' && !(datos.nb_docs && datos.nb_docs.length) && sol.notas.length) return error('Primero registren el asiento de ajuste en los libros');
-    const [ok, det] = revisarPaso(paso, mio, sol, b, ids);
+    const [ok, det] = A.revisarPaso(paso, mio, sol, b, ids);
     if (ok && paso === 'punteo') datos.ok_libro_ref = [...sol.ok_libro].sort((a, z) => a - z);
     if (!pasos[paso]) pasos[paso] = {};
     const st = pasos[paso];

@@ -17,6 +17,11 @@ import { rutasDevoluciones } from './devoluciones';
 import { rutasActivosFijos } from './activos-fijos';
 import { rutasInventario } from './inventario';
 import { rutasActivosEdicion } from './activos-edicion';
+import { rutasReportes } from './reportes';
+import { rutasComercial } from './comercial';
+import { rutasCorreccion } from './correccion';
+import { rutasDevolucionesMod } from './devoluciones-mod';
+import { rutasArqueos } from './arqueos';
 
 function crearActivos(taller: TallerActivos): Activos {
   const A = crearBase(taller) as Activos;
@@ -38,6 +43,12 @@ function crearActivos(taller: TallerActivos): Activos {
   rutasActivosFijos(A);
   rutasInventario(A);
   rutasActivosEdicion(A);
+  // ---- módulos, en el orden en que activos2_app.py los instala
+  Object.assign(A, rutasReportes(A));
+  Object.assign(A, rutasComercial(A));
+  rutasCorreccion(A);
+  rutasDevolucionesMod(A);
+  rutasArqueos(A);
   return A;
 }
 
