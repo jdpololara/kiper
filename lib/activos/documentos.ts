@@ -104,10 +104,10 @@ export function rutasDocumentos(A: Activos) {
     ent?: [number, number] | null, sal?: [number, number] | null, consumo?: number[][] | null) {
     const [ec, et] = ent || [0, 0];
     const [sc, st] = sal || [0, 0];
-    await db.run(`INSERT INTO kardex(empresa_id,producto_id,documento_id,fecha,tipo,detalle,ent_cant,ent_cu,ent_total,sal_cant,sal_cu,sal_total,
-      saldo_cant,saldo_total,promedio,capas,consumo) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    return (await db.run(`INSERT INTO kardex(empresa_id,producto_id,documento_id,fecha,tipo,detalle,ent_cant,ent_cu,ent_total,sal_cant,sal_cu,sal_total,
+      saldo_cant,saldo_total,promedio,capas,consumo) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
     eid, pid, did, fecha, tipo, detalle, ec, ec ? et / ec : 0, et, sc, sc ? st / sc : 0, st, cant, r0(tot), cant ? tot / cant : 0,
-    pyDumpsAscii(capas), consumo && consumo.length ? pyDumpsAscii(consumo) : null);
+    pyDumpsAscii(capas), consumo && consumo.length ? pyDumpsAscii(consumo) : null)).id as number;
   }
   /** Entrada al kárdex. cant puede ser 0 (flete o costo adicional: solo suma valor). */
   async function kxEntrada(eid: number, pid: number, did: number | null, fecha: string, tipo: string, detalle: string, cant: number, total0: number, capasVolver?: number[][] | null) {
@@ -123,7 +123,7 @@ export function rutasDocumentos(A: Activos) {
     }
     const nc = (p.stock || 0) + cant, nt = (p.valor || 0) + total;
     await guardarProd(pid, nc, nt, capas);
-    await mov(eid, pid, did, fecha, tipo, detalle, nc, nt, capas, [cant, total]);
+    await A.mov(eid, pid, did, fecha, tipo, detalle, nc, nt, capas, [cant, total]);
     return total;
   }
   /** Salida del kárdex: [costo total, capas consumidas]. cuFijo: sale a un costo dado (devolución en compra). */
@@ -157,7 +157,7 @@ export function rutasDocumentos(A: Activos) {
     else tot = r0((cant * valor) / stock);
     const nc = stock - cant, nt = valor - tot;
     await guardarProd(pid, nc, nt, capas);
-    await mov(eid, pid, did, fecha, tipo, detalle, nc, nt, capas, null, [cant, tot], consumo.length ? consumo : null);
+    await A.mov(eid, pid, did, fecha, tipo, detalle, nc, nt, capas, null, [cant, tot], consumo.length ? consumo : null);
     return [tot, consumo];
   }
   /** Anula los movimientos de kárdex de un documento con movimientos contrarios. */
@@ -170,7 +170,7 @@ export function rutasDocumentos(A: Activos) {
           const capas = jl(p.capas || '[]', []) as number[][];
           if (capas.length) capas[capas.length - 1][1] -= m.ent_total;
           await guardarProd(p.id, p.stock, (p.valor || 0) - m.ent_total, capas);
-          await mov(eid, p.id, did, fecha, 'ANUL', motivo, p.stock, (p.valor || 0) - m.ent_total, capas, null, [0, m.ent_total]);
+          await A.mov(eid, p.id, did, fecha, 'ANUL', motivo, p.stock, (p.valor || 0) - m.ent_total, capas, null, [0, m.ent_total]);
         }
       } else {
         const consumo = m.consumo ? (jl(m.consumo, null) as number[][]) : null;
@@ -199,7 +199,8 @@ export function rutasDocumentos(A: Activos) {
   }
 
   // ---------------------------------------------------------------- documentos y asientos
-  async function siguienteNumero(eid: number, tipo: keyof typeof PREFIJO) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async function siguienteNumero(eid: number, tipo: keyof typeof PREFIJO, _c?: Ctx) {
     let n = 0;
     for (const r of await db.all('SELECT numero FROM documentos WHERE empresa_id=? AND tipo=?', eid, tipo)) {
       const m = /(\d+)$/.exec(r.numero || '');
@@ -217,7 +218,7 @@ export function rutasDocumentos(A: Activos) {
     if (!lineas.length && !vacio) abort(400, 'El documento no tiene valores');
     const cab: Row = { ...(cabecera || {}) };
     const g = (k: string, d: unknown = null) => (k in cab ? cab[k] : d);
-    const numero = await siguienteNumero(eid, tipo as keyof typeof PREFIJO);
+    const numero = await A.siguienteNumero(eid, tipo as keyof typeof PREFIJO, c);
     const did = (await db.run(`INSERT INTO documentos(empresa_id,tipo,numero,fecha,tercero_id,forma,medio,banco_id,referencia,subtotal,iva,retencion,total,aplica_a,detalle,observaciones,usuario_id,creado)
       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
     eid, tipo, numero, fecha, g('tercero_id'), g('forma'), g('medio'), g('banco_id'), referencia, g('subtotal', 0), g('iva', 0), g('retencion', 0),
