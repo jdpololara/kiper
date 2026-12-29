@@ -1,7 +1,11 @@
 import { connection } from 'next/server';
 import { getPool } from '@/lib/server/db';
 
-/** Estado del despliegue: sirve para el cron de Vercel que evita que Supabase se pause. */
+/**
+ * Estado del despliegue. El cron de Vercel (vercel.json) la llama a diario para que Supabase no pause el proyecto.
+ * Una consulta directa a Postgres no le cuenta a Supabase como actividad (kiper-prod se pausó con el cron andando),
+ * así que además se hace una llamada real a su API (listar los buckets de Storage con la clave secreta).
+ */
 export async function GET() {
   await connection(); // siempre dinámica: consulta la base en cada llamada
   let db = 'sin configurar';
@@ -19,5 +23,17 @@ export async function GET() {
       db = 'error';
     }
   }
-  return Response.json({ ok: true, app: 'kiper', db, schemas, entorno: process.env.VERCEL_ENV ?? 'local' });
+  let api = 'sin configurar';
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, clave = process.env.SUPABASE_SECRET_KEY;
+  if (url && clave) {
+    try {
+      const r = await fetch(`${url.replace(/\/$/, '')}/storage/v1/bucket`, {
+        headers: { apikey: clave, Authorization: `Bearer ${clave}` }, cache: 'no-store', signal: AbortSignal.timeout(8000),
+      });
+      api = r.ok ? 'ok' : `error ${r.status}`;
+    } catch {
+      api = 'error';
+    }
+  }
+  return Response.json({ ok: true, app: 'kiper', db, api, schemas, entorno: process.env.VERCEL_ENV ?? 'local' });
 }

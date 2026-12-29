@@ -1,6 +1,7 @@
 # Supabase gratuito pausa los proyectos sin actividad. El cron de Vercel (vercel.json) solo corre en producción
 # y mantiene activo kiper-prod; este flujo hace lo mismo con kiper-dev, que usan las previews.
-# La clave es la publicable (pública por diseño): no da acceso a los datos de los talleres.
+# La clave es la publicable (pública por diseño): no da acceso a los datos de los talleres. Desde dic. 2026 la raíz
+# /rest/v1/ pide la clave secreta (respondía 401 y el proyecto se pausó); /auth/v1/settings sí acepta la publicable.
 name: Mantener activo kiper-dev
 on:
   schedule:
@@ -14,4 +15,4 @@ jobs:
         run: |
           curl -fsS -o /dev/null -w "kiper-dev respondió %{http_code}\n" \
             -H "apikey: sb_publishable_gyuiM89b3RRxE0cTtQEvbw_xHHMpFCx" \
-            "https://hjwxsvrdiydscqyzrrfi.supabase.co/rest/v1/"
+            "https://hjwxsvrdiydscqyzrrfi.supabase.co/auth/v1/settings"
