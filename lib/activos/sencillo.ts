@@ -11,6 +11,7 @@
 import { randomBytes } from 'node:crypto';
 import { disposicion } from '@/lib/comun/aula';
 import { borrarArchivo, guardarArchivo, leerArchivo } from '@/lib/server/archivos';
+import { archivoGrande } from '@/lib/server/subidas';
 import { db, intentar, type Row } from '@/lib/server/db';
 import { pyDumps, pyG } from '@/lib/server/py';
 import { abort, ctxActual, error, HttpError, json, type Ctx } from '@/lib/server/taller-app';
@@ -446,6 +447,8 @@ export function rutasSencillo(A: Activos) {
     await uno(c, a.correo_id);
     const datos = await leerArchivo(BUCKET, `correo/${a.ruta}`);
     if (!datos) abort(404);
+    const grande = await archivoGrande(BUCKET, `correo/${a.ruta}`, datos.length, c.args.get('bajar') === '1' ? a.nombre || 'archivo' : undefined);
+    if (grande) return grande;
     return new Response(datos as BodyInit, { headers: { 'Content-Type': mime(a.nombre || ''), 'Content-Disposition': disposicion(a.nombre || 'archivo', c.args.get('bajar') === '1'),
       'Cache-Control': 'no-cache' } });
   }, 'sc_correo_arch');

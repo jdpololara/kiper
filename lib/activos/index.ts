@@ -47,7 +47,7 @@ import { rutasConciliacionGuiada } from './conciliacion-guiada';
 function crearActivos(taller: TallerActivos): Activos {
   const A = crearBase(taller) as Activos;
   A.app.get('/', () => new Response(
-    INDEX_HTML.replaceAll('__BASE__', A.BASE).replaceAll('__V__', A.VERSION).replaceAll('Taller Activos I<', `Taller ${A.NOMBRE_TALLER}<`)
+    INDEX_HTML.replace('</head>', '<script src="/comun/subidas.js?v=1"></script>\n</head>').replaceAll('__BASE__', A.BASE).replaceAll('__V__', A.VERSION).replaceAll('Taller Activos I<', `Taller ${A.NOMBRE_TALLER}<`)
       .replaceAll('%3EA1%3C', A.ES_A2 ? '%3EA2%3C' : '%3EA1%3C').replace('<head>', `<head><script>window.TALLER="${A.taller}";</script>`),
     { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
   ), 'index');

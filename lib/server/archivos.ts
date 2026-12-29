@@ -4,6 +4,7 @@
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { archivoGrande } from './subidas';
 
 const URL_SB = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const CLAVE = process.env.SUPABASE_SECRET_KEY;
@@ -60,5 +61,7 @@ export async function borrarArchivo(bucket: string, nombre: string) {
 export async function enviarArchivo(bucket: string, nombre: string, maxAge: number): Promise<Response> {
   const datos = await leerArchivo(bucket, nombre);
   if (!datos) return Response.json({ error: 'No encontrado.' }, { status: 404 });
+  const grande = await archivoGrande(bucket, nombre, datos.length);
+  if (grande) return grande;
   return new Response(datos as BodyInit, { headers: { 'Content-Type': tipoDe(nombre), 'Cache-Control': `public, max-age=${maxAge}` } });
 }

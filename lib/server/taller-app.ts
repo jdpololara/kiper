@@ -8,6 +8,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { enTaller, type Taller } from './db';
 import { borrarSesion, guardarSesion, leerSesion, type Sesion } from './sesion';
+import { MAX_SUBIDA, firmarSubida, resolverSubidas } from './subidas';
 
 export class HttpError extends Error {
   constructor(public status: number, public mensaje?: string) {
@@ -60,7 +61,16 @@ export class TallerApp {
   despues: ((c: Ctx, r: Response) => Promise<Response | void>)[] = [];
 
   /** opts.mensajes: textos de abort() sin mensaje (Activos usa los de werkzeug, como su errorhandler). */
-  constructor(public opts: { schema: Taller; cookie: string; base: string; mensajes?: Record<number, string> }) {}
+  constructor(public opts: { schema: Taller; cookie: string; base: string; mensajes?: Record<number, string> }) {
+    // Permiso para subir un archivo grande directo a Storage (lib/server/subidas.ts). Solo con sesión iniciada.
+    this.post('/api/subida', async (c) => {
+      if (!c.sesion.uid) return Response.json({ error: 'Inicie sesión de nuevo.' }, { status: 401 });
+      const d = await c.json<{ nombre?: unknown; tam?: unknown }>();
+      const tam = Number(d.tam || 0);
+      if (!(tam > 0) || tam > MAX_SUBIDA) return Response.json({ error: 'El archivo pasa de 50 MB.' }, { status: 400 });
+      return Response.json(await firmarSubida(String(d.nombre || 'archivo'), tam));
+    }, 'subida_firmar');
+  }
   private defecto(status: number) {
     return this.opts.mensajes?.[status] ?? (status === 404 ? 'No encontrado.' : status === 403 ? 'No tienes acceso.' : 'Error');
   }
@@ -113,6 +123,7 @@ export class TallerApp {
     const params = Object.fromEntries(r.nombres.map((n, i) => [n, decodeURIComponent(m[i + 1])]));
     const original = await leerSesion(this.opts.cookie);
     let cuerpoLeido: unknown;
+    let formLeido: Promise<FormData> | undefined;
     const c: Ctx = {
       req, url, ruta, params, args: url.searchParams, sesion: { ...original }, cache: new Map(), endpoint: r.nombre,
       limpiarSesion() {
@@ -128,7 +139,7 @@ export class TallerApp {
         }
         return (cuerpoLeido && typeof cuerpoLeido === 'object' ? cuerpoLeido : {}) as T;
       },
-      form: () => req.formData(),
+      form: () => (formLeido ??= req.formData().then(resolverSubidas)),
     };
     let resp: Response;
     try {

@@ -1,5 +1,6 @@
 import { connection } from 'next/server';
 import { getPool } from '@/lib/server/db';
+import { limpiarSubidas } from '@/lib/server/subidas';
 
 /**
  * Estado del despliegue. El cron de Vercel (vercel.json) la llama a diario para que Supabase no pause el proyecto.
@@ -35,5 +36,7 @@ export async function GET() {
       api = 'error';
     }
   }
-  return Response.json({ ok: true, app: 'kiper', db, api, schemas, entorno: process.env.VERCEL_ENV ?? 'local' });
+  // de paso, borra las subidas grandes que quedaron sin usar de días anteriores
+  const subidas_borradas = await limpiarSubidas().catch(() => -1);
+  return Response.json({ ok: true, app: 'kiper', db, api, subidas_borradas, schemas, entorno: process.env.VERCEL_ENV ?? 'local' });
 }
