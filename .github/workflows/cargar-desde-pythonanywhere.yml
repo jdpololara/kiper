@@ -37,7 +37,6 @@ jobs:
       PA_USERNAME: ${{ secrets.PA_USERNAME }}
       PA_HOST: ${{ secrets.PA_HOST }}
       PA_DOMINIO: ${{ vars.PA_DOMINIO || 'kiper.pythonanywhere.com' }}
-      SALIDA: ${{ runner.temp }}/pythonanywhere
     steps:
       - name: Revisar lo que se pidió
         run: |
@@ -81,7 +80,7 @@ jobs:
           echo "PythonAnywhere ($PA_DOMINIO) desactivado. Para volver atrás: docs/corte.md, «Si algo sale mal»."
 
       - name: Bajar bases y archivos de PythonAnywhere
-        run: python3 scripts/corte/descargar.py "$SALIDA"
+        run: python3 scripts/corte/descargar.py "$RUNNER_TEMP/pythonanywhere"
 
       - name: Crear las tablas (migraciones)
         if: inputs.aplicar_migraciones
@@ -91,10 +90,10 @@ jobs:
           done
 
       - name: Cargar las bases en Postgres
-        run: node scripts/cargar-sqlite.ts "$SALIDA/bases" --reemplazar $EXTRA
+        run: node scripts/cargar-sqlite.ts "$RUNNER_TEMP/pythonanywhere/bases" --reemplazar $EXTRA
 
       - name: Subir los archivos a Storage
-        run: python3 scripts/corte/subir_archivos.py "$SALIDA"
+        run: python3 scripts/corte/subir_archivos.py "$RUNNER_TEMP/pythonanywhere"
 
       - name: Verificar filas y archivos
-        run: python3 scripts/corte/verificar.py "$SALIDA"
+        run: python3 scripts/corte/verificar.py "$RUNNER_TEMP/pythonanywhere"
