@@ -1,0 +1,100 @@
+# Trae los datos y archivos de PythonAnywhere a Supabase (ver docs/corte.md). Se corre a mano desde
+# GitHub → Actions → «Cargar desde PythonAnywhere» → Run workflow.
+#   destino dev:  ensayo, carga en kiper-dev (lo que usan las previews). No toca PythonAnywhere.
+#   destino prod: el corte. Pide escribir CORTE y puede desactivar la app de PythonAnywhere antes de copiar.
+# Las claves están en Settings → Secrets and variables → Actions; nadie las ve en el registro. Los datos se bajan al
+# disco temporal del runner, que se borra al terminar: no se guardan como artefacto (son datos personales).
+name: Cargar desde PythonAnywhere
+on:
+  workflow_dispatch:
+    inputs:
+      destino:
+        description: "¿A dónde se carga?"
+        type: choice
+        options: [dev, prod]
+        default: dev
+      aplicar_migraciones:
+        description: "Crear las tablas primero (solo en una base vacía: kiper-prod el día del corte)"
+        type: boolean
+        default: false
+      desactivar_pythonanywhere:
+        description: "Solo prod: desactivar la app de PythonAnywhere antes de copiar (nadie escribe durante el corte)"
+        type: boolean
+        default: false
+      confirmar:
+        description: "Solo prod: escriba CORTE"
+        type: string
+        default: ""
+concurrency:
+  group: cargar-desde-pythonanywhere
+  cancel-in-progress: false
+jobs:
+  cargar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PA_API_TOKEN: ${{ secrets.PA_API_TOKEN }}
+      PA_USERNAME: ${{ secrets.PA_USERNAME }}
+      PA_HOST: ${{ secrets.PA_HOST }}
+      PA_DOMINIO: ${{ vars.PA_DOMINIO || 'kiper.pythonanywhere.com' }}
+      SALIDA: ${{ runner.temp }}/pythonanywhere
+    steps:
+      - name: Revisar lo que se pidió
+        run: |
+          if [ "${{ inputs.destino }}" = "prod" ] && [ "${{ inputs.confirmar }}" != "CORTE" ]; then
+            echo "::error::Para cargar en kiper-prod hay que escribir CORTE en «confirmar»."; exit 1
+          fi
+          if [ "${{ inputs.destino }}" = "dev" ] && [ "${{ inputs.desactivar_pythonanywhere }}" = "true" ]; then
+            echo "::error::Desactivar PythonAnywhere solo se hace con destino prod."; exit 1
+          fi
+          [ -n "$PA_API_TOKEN" ] && [ -n "$PA_USERNAME" ] || { echo "::error::Faltan los secretos PA_API_TOKEN y PA_USERNAME."; exit 1; }
+
+      - name: Elegir la base de destino
+        env:
+          DESTINO: ${{ inputs.destino }}
+          PROD_DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          PROD_SUPABASE_SECRET_KEY: ${{ secrets.PROD_SUPABASE_SECRET_KEY }}
+          DEV_DATABASE_URL: ${{ secrets.DEV_DATABASE_URL }}
+          DEV_SUPABASE_SECRET_KEY: ${{ secrets.DEV_SUPABASE_SECRET_KEY }}
+        run: |
+          if [ "$DESTINO" = "prod" ]; then
+            URL_DB="$PROD_DATABASE_URL"; CLAVE="$PROD_SUPABASE_SECRET_KEY"; REF=kmyyjfarsfxdooiznvmj; EXTRA=--produccion; NOMBRES="PROD_DATABASE_URL y PROD_SUPABASE_SECRET_KEY"
+          else
+            URL_DB="$DEV_DATABASE_URL"; CLAVE="$DEV_SUPABASE_SECRET_KEY"; REF=hjwxsvrdiydscqyzrrfi; EXTRA=; NOMBRES="DEV_DATABASE_URL y DEV_SUPABASE_SECRET_KEY"
+          fi
+          if [ -z "$URL_DB" ] || [ -z "$CLAVE" ]; then echo "::error::Faltan los secretos $NOMBRES."; exit 1; fi
+          case "$URL_DB" in *"$REF"*) ;; *) echo "::error::La cadena de $DESTINO no es del proyecto $REF de Supabase."; exit 1 ;; esac
+          { echo "DATABASE_URL=$URL_DB"; echo "SUPABASE_SECRET_KEY=$CLAVE"; echo "SUPABASE_URL=https://$REF.supabase.co"; echo "EXTRA=$EXTRA"; } >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+
+      - name: Desactivar la app de PythonAnywhere
+        if: inputs.destino == 'prod' && inputs.desactivar_pythonanywhere
+        run: |
+          curl -fsS -X POST -H "Authorization: Token $PA_API_TOKEN" \
+            "https://${PA_HOST:-www.pythonanywhere.com}/api/v0/user/$PA_USERNAME/webapps/$PA_DOMINIO/disable/"
+          echo "PythonAnywhere ($PA_DOMINIO) desactivado. Para volver atrás: docs/corte.md, «Si algo sale mal»."
+
+      - name: Bajar bases y archivos de PythonAnywhere
+        run: python3 scripts/corte/descargar.py "$SALIDA"
+
+      - name: Crear las tablas (migraciones)
+        if: inputs.aplicar_migraciones
+        run: |
+          for f in supabase/migrations/*.sql; do
+            echo "== $f"; psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+
+      - name: Cargar las bases en Postgres
+        run: node scripts/cargar-sqlite.ts "$SALIDA/bases" --reemplazar $EXTRA
+
+      - name: Subir los archivos a Storage
+        run: python3 scripts/corte/subir_archivos.py "$SALIDA"
+
+      - name: Verificar filas y archivos
+        run: python3 scripts/corte/verificar.py "$SALIDA"
