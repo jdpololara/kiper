@@ -60,18 +60,21 @@ export class TallerApp {
       nombres.push(n);
       return tipo === 'int' ? '(\\d+)' : tipo === 'path' ? '(.+)' : '([^/]+)';
     }) + '$');
-    // Una ruta registrada de nuevo con el mismo nombre reemplaza la anterior (como view_functions[...] en Flask).
-    if (nombre) this.rutas = this.rutas.filter((r) => r.nombre !== nombre);
+    // La misma ruta (método y patrón) registrada otra vez reemplaza la anterior. Un nombre puede servir varias rutas,
+    // como un endpoint de Flask con varios @app.route.
+    this.rutas = this.rutas.filter((r) => !(r.metodo === metodo && r.re.source === re.source));
     this.rutas.push({ metodo, re, nombres, fn, nombre });
   }
   /** app.view_functions[nombre]: la función actual de una ruta con nombre. */
   vista(nombre: string): Manejador | undefined {
     return this.rutas.find((r) => r.nombre === nombre)?.fn;
   }
-  /** app.view_functions[nombre] = fn: cambia la función y deja la ruta como estaba. */
+  /** app.view_functions[nombre] = fn: cambia la función de todas las rutas con ese nombre y las deja donde estaban. */
   reemplazar(nombre: string, fn: (anterior: Manejador) => Manejador) {
-    const r = this.rutas.find((x) => x.nombre === nombre);
-    if (r) r.fn = fn(r.fn);
+    const rs = this.rutas.filter((x) => x.nombre === nombre);
+    if (!rs.length) return;
+    const nueva = fn(rs[0].fn);
+    for (const r of rs) r.fn = nueva;
   }
   get = (p: string, fn: Manejador, n?: string) => this.route('GET', p, fn, n);
   post = (p: string, fn: Manejador, n?: string) => this.route('POST', p, fn, n);

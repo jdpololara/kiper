@@ -90,3 +90,53 @@ export function leerXlsx(buf: Uint8Array, maxFila = 400): [string, Record<string
   }
   return out;
 }
+
+/** excel_simple.leer() de Activos: [(nombre_hoja, filas)] con los valores guardados (no fórmulas), columnas A..AE. */
+export function leerExcelSimple(buf: Uint8Array): [string, (string | number | null)[][]][] {
+  const z = leerZip(buf);
+  const leer = (n: string) => {
+    const f = z.get(n);
+    if (!f) throw new XlsxError('Falta ' + n);
+    return f().toString('utf8');
+  };
+  const compartidas = z.has('xl/sharedStrings.xml')
+    ? [...leer('xl/sharedStrings.xml').matchAll(/<(?:\w+:)?si>([\s\S]*?)<\/(?:\w+:)?si>/g)].map((m) => textos(m[1])) : [];
+  const wb = leer('xl/workbook.xml');
+  const rels: Record<string, string> = {};
+  for (const m of leer('xl/_rels/workbook.xml.rels').matchAll(/<(?:\w+:)?Relationship\b[^>]*>/g)) rels[attr(m[0], 'Id') ?? ''] = attr(m[0], 'Target') ?? '';
+  const out: [string, (string | number | null)[][]][] = [];
+  for (const m of wb.matchAll(/<(?:\w+:)?sheet\b[^>]*>/g)) {
+    const destino = (rels[attr(m[0], 'r:id') ?? ''] ?? '').replace(/^\/+/, '');
+    const ruta = destino.startsWith('xl/') ? destino : 'xl/' + destino;
+    if (!z.has(ruta)) continue;
+    const filas = new Map<number, (string | number | null)[]>();
+    for (const c of leer(ruta).matchAll(/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)) {
+      const tag = '<c' + c[1] + '>', cuerpo = c[2] ?? '';
+      const mr = (attr(tag, 'r') ?? '').match(/^([A-Z]+)(\d+)$/);
+      if (!mr) continue;
+      const ci = [...mr[1]].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+      if (ci > 30) continue;
+      const t = attr(tag, 't');
+      const v = cuerpo.match(/<(?:\w+:)?v(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?v>/);
+      let val: string | number;
+      if (t === 'inlineStr') val = textos(cuerpo);
+      else if (!v) continue;
+      else if (t === 's') {
+        const i = parseInt(v[1], 10);
+        if (Number.isNaN(i) || i >= compartidas.length) continue;
+        val = compartidas[i];
+      } else if (t === 'str' || t === 'e') val = ent(v[1]);
+      else {
+        const f = Number(v[1]);
+        val = v[1].trim() !== '' && !Number.isNaN(f) ? f : ent(v[1]);
+      }
+      const ri = parseInt(mr[2], 10);
+      if (!filas.has(ri)) filas.set(ri, []);
+      const fila = filas.get(ri)!;
+      while (fila.length <= ci) fila.push(null);
+      fila[ci] = val;
+    }
+    out.push([attr(m[0], 'name') ?? '', [...filas.keys()].sort((a, b) => a - b).map((k) => filas.get(k)!)]);
+  }
+  return out;
+}
