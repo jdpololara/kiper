@@ -277,7 +277,7 @@ export function rutasCaja(A: Activos) {
       const det = (jl(v.detalle || '{}', {}) || {}) as Row;
       const cash = pagosDoc(v, det).filter(([m]) => m === 'efectivo').reduce((s, [, x]) => s + x, 0);
       for (const k of SIN_DINERO) delete det[k]; // la copia no trae dinero a la caja
-      const v2: Row = { ...v, numero: await A.siguienteNumero(eid, 'POS'), creado: ahora(), detalle: pyDumps(det) };
+      const v2: Row = { ...v, numero: await A.siguienteNumero(eid, 'POS', c), creado: ahora(), detalle: pyDumps(det) };
       const cols = Object.keys(v).filter((k) => k !== 'id');
       const nid = (await db.run(`INSERT INTO documentos(${cols.join(',')}) VALUES(${cols.map(() => '?').join(',')}) RETURNING id`, ...cols.map((k) => v2[k]))).id;
       for (const a0 of await db.all('SELECT * FROM asientos WHERE documento_id=? ORDER BY id', v.id)) {

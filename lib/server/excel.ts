@@ -1,4 +1,5 @@
 /** Excel (.xlsx) sencillo sin librerías: el mismo archivo que escribe excel_simple.escribir() en Flask. */
+import { pyFloatRepr } from './py';
 import { escribirZip } from './zip';
 
 /** Un número que en Python era float (se muestra con formato #,##0.00). */
@@ -13,7 +14,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 function celda(ref: string, v: Celda, estilo: number) {
   const s = estilo ? ` s="${estilo}"` : '';
   if (v === null || v === undefined || v === '') return '';
-  if (v instanceof Flotante) return `<c r="${ref}"${s}><v>${v.v}</v></c>`;
+  if (v instanceof Flotante) return `<c r="${ref}"${s}><v>${pyFloatRepr(v.v)}</v></c>`; // repr(float) como Python
   if (typeof v === 'number') return `<c r="${ref}"${s}><v>${v}</v></c>`;
   return `<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${esc(String(v))}</t></is></c>`;
 }

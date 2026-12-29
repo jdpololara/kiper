@@ -323,7 +323,7 @@ export function rutasOperaciones(A: Activos) {
   }
   /** Programa único: reversa el kárdex (y activos fijos) del documento; si no se puede, corta la petición. */
   async function revertirInventario(d: Row) {
-    const r = await anularEfectos(d.empresa_id, d.id, d);
+    const r = await A.anularEfectos(d.empresa_id, d.id, d);
     if (r) throw new HttpError(r.status, ((await r.json()) as Row).error);
   }
 
@@ -342,10 +342,10 @@ export function rutasOperaciones(A: Activos) {
     const d = await db.get('SELECT * FROM documentos WHERE id=? AND empresa_id=?', did, e.id);
     if (!d || d.estado !== 'activo') abort(404);
     if (Number((await db.get("SELECT COUNT(*) n FROM documentos WHERE aplica_a=? AND estado='activo'", did))!.n)) return error('Primero anule los recibos, egresos o devoluciones que se aplican a esta factura');
-    const r = await anularEfectos(e.id, did, d);
+    const r = await A.anularEfectos(e.id, did, d);
     if (r) return r;
     await db.run("UPDATE documentos SET estado='anulado', observaciones=COALESCE(observaciones,'') || ? WHERE id=?",
-      A.corrigiendo(c) ? await marcaCorreccion(c, 'Anulado') : ` [Anulado por ${pyStr(u.nombre)} el ${ahora()}]`, did);
+      A.corrigiendo(c) ? await A.marcaCorreccion(c, 'Anulado') : ` [Anulado por ${pyStr(u.nombre)} el ${ahora()}]`, did);
     return { ok: true };
   }, 'api_anular');
 
@@ -411,7 +411,7 @@ export function rutasOperaciones(A: Activos) {
     const total = !vacio(d.total) ? pesos(d.total) : doc.total;
     const obs = String(('observaciones' in d ? d.observaciones : doc.observaciones) || '');
     await db.run('UPDATE documentos SET fecha=?, tercero_id=?, referencia=?, observaciones=?, total=? WHERE id=?',
-      fecha, tid, 'referencia' in d ? d.referencia : doc.referencia, obs.trim() + (await marcaCorreccion(c, 'Corregido')), total, did);
+      fecha, tid, 'referencia' in d ? d.referencia : doc.referencia, obs.trim() + (await A.marcaCorreccion(c, 'Corregido')), total, did);
     await db.run('DELETE FROM asientos WHERE documento_id=?', did);
     await db.run("UPDATE documentos SET asiento_estado='instructor' WHERE id=? AND asiento_estado='pendiente'", did);
     for (const [cta, bid, lt, conc, deb, cre, ref] of lineas) {
@@ -428,7 +428,7 @@ export function rutasOperaciones(A: Activos) {
     const hijos = (await db.all("SELECT numero FROM documentos WHERE aplica_a=? AND estado='activo' ORDER BY id", did)).map((r) => r.numero);
     if (hijos.length) return error('Primero elimine o anule los documentos que se aplican a este: ' + hijos.join(', '));
     if (doc.estado === 'activo') {
-      const r = await anularEfectos(e.id, did, doc);
+      const r = await A.anularEfectos(e.id, did, doc);
       if (r) return r;
     }
     // kárdex: si después no hubo otros movimientos del producto, se borran del todo el movimiento y su reverso

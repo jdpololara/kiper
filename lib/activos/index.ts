@@ -17,6 +17,32 @@ import { rutasDevoluciones } from './devoluciones';
 import { rutasActivosFijos } from './activos-fijos';
 import { rutasInventario } from './inventario';
 import { rutasActivosEdicion } from './activos-edicion';
+import { rutasReportes } from './reportes';
+import { rutasComercial } from './comercial';
+import { rutasCorreccion } from './correccion';
+import { rutasDevolucionesMod } from './devoluciones-mod';
+import { rutasArqueos } from './arqueos';
+import { rutasPortal } from './portal';
+import { rutasPasoAPaso } from './paso-a-paso';
+import { rutasEdicionAprendiz } from './edicion-aprendiz';
+import { rutasConciliacionRev } from './conciliacion-rev';
+import { rutasBorrador } from './borrador';
+import { rutasBancosEdit } from './bancos-edit';
+import { rutasErroresAprendiz } from './errores-aprendiz';
+import { rutasArqueoAnular } from './arqueo-anular';
+import { rutasInventarioMod } from './inventario-mod';
+import { rutasAula } from './aula';
+import { rutasCartera } from './cartera';
+import { rutasExtractoArchivo } from './extracto-archivo';
+import { instalarPepsPractica } from './peps-practica';
+import { rutasErrorEmpresa } from './error-empresa';
+import { rutasCorrigeTodo } from './corrige-todo';
+import { rutasMedioPagoDoc } from './medio-pago-doc';
+import { rutasFirmas } from './firmas';
+import { rutasSencillo } from './sencillo';
+import { rutasArchivoDocs } from './archivo-docs';
+import { rutasMaestra } from './maestra';
+import { rutasConciliacionGuiada } from './conciliacion-guiada';
 
 function crearActivos(taller: TallerActivos): Activos {
   const A = crearBase(taller) as Activos;
@@ -38,6 +64,33 @@ function crearActivos(taller: TallerActivos): Activos {
   rutasActivosFijos(A);
   rutasInventario(A);
   rutasActivosEdicion(A);
+  rutasConciliacionGuiada(A); // init_conciliacion(app, DB, url_prefix="/conciliacion")
+  // ---- módulos, en el orden en que activos2_app.py los instala
+  Object.assign(A, rutasReportes(A));
+  Object.assign(A, rutasComercial(A));
+  rutasCorreccion(A);
+  rutasDevolucionesMod(A);
+  rutasArqueos(A);
+  rutasPortal(A); // perfiles, portal_sso y clave_visible
+  rutasPasoAPaso(A);
+  rutasEdicionAprendiz(A);
+  rutasConciliacionRev(A);
+  rutasBorrador(A);
+  rutasBancosEdit(A);
+  rutasErroresAprendiz(A);
+  rutasArqueoAnular(A);
+  rutasInventarioMod(A);
+  rutasAula(A);
+  rutasCartera(A);
+  rutasExtractoArchivo(A);
+  rutasErrorEmpresa(A);
+  rutasCorrigeTodo(A);
+  rutasMedioPagoDoc(A);
+  rutasFirmas(A);
+  rutasSencillo(A);
+  if (A.ES_A2) instalarPepsPractica(A); // solo activos2_app.py lo instala
+  rutasArchivoDocs(A);
+  rutasMaestra(A);
   return A;
 }
 

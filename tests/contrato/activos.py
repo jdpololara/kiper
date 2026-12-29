@@ -16,23 +16,27 @@ MODULOS = ['archivo_docs', 'arqueo_anular', 'arqueos', 'aula_comun', 'bancos_edi
            'comercial', 'conciliacion_rev', 'correccion', 'corrige_todo', 'devoluciones', 'edicion_aprendiz', 'error_empresa', 'errores_aprendiz',
            'extracto_archivo', 'firmas_taller', 'inventario', 'maestra', 'medio_pago_doc', 'paso_a_paso', 'peps_practica', 'perfiles', 'portal_sso',
            'practicas_cartera', 'practicas_cierre', 'sencillo']
-if not os.environ.get('MODULOS'):
-    for m in MODULOS:
-        mod = types.ModuleType(m)
-        mod.instalar = lambda *a, **k: None
-        mod.crear = lambda *a, **k: None
-        sys.modules[m] = mod
-    import reportes  # noqa: E402  (asegurar_cuenta sí hace falta; sus rutas no)
-    reportes.instalar = lambda *a, **k: None
+# Todos los módulos están portados a Next.js (lib/activos/index.ts) y se cargan de verdad en Flask. practicas_cartera,
+# practicas_cierre y borrar_practicas son trabajos de una sola vez (ya aplicados en los datos): en Flask no hacen nada.
+PORTADOS = list(MODULOS) + ['reportes']
+for m in MODULOS:
+    if m in PORTADOS:
+        continue
+    mod = types.ModuleType(m)
+    mod.instalar = lambda *a, **k: None
+    mod.crear = lambda *a, **k: None
+    mod.aplicar = lambda *a, **k: None
+    sys.modules[m] = mod
 import importlib.util  # noqa: E402
 _spec = importlib.util.spec_from_file_location('activos_app', os.path.join(CARPETA, 'activos2_app.py' if TALLER == 'activos2' else 'activos_app.py'))
 flaskapp = importlib.util.module_from_spec(_spec); sys.modules['activos_app'] = flaskapp; _spec.loader.exec_module(flaskapp)
 
 TS = re.compile(r'^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d)?$')
 
-ES_ID = re.compile(r'^(id|.*_id|doc|documento|actual|aplica_a|nb_doc|turno|uid)$')
+ES_ID = re.compile(r'^(id|.*_id|doc|documento|actual|aplica_a|nb_doc|turno|uid|libro)$')
 
 def norm(x, k=None):
+    if isinstance(x, float) and x.is_integer(): x = int(x)  # JSON de Next no distingue 1.0 de 1
     if k and ES_ID.match(k) and isinstance(x, int) and not isinstance(x, bool): return '<id>'
     if k in ('pendientes_ids', 'ok_ext', 'ok_libro', 'ok_libro_ref', 'grupos') and isinstance(x, list): return '<ids>'
     if isinstance(x, dict) and x and all(re.fullmatch(r'(ex[0-9a-f]{8}|l\d+|x[0-9a-f]{8})', str(kk)) for kk in x):
@@ -42,9 +46,15 @@ def norm(x, k=None):
     if isinstance(x, list):
         return [norm(v) for v in x]
     if isinstance(x, str):
-        if k in ('creado', 'ultimo', 'actualizado', 'abierto', 'cerrado') and TS.match(x): return '<ts>'
+        if k in ('creado', 'ultimo', 'actualizado', 'abierto', 'cerrado', 'generado') and TS.match(x): return '<ts>'
+        if k == 'verificacion': return '<v>'
+        x = re.sub(r'doc/\d+', 'doc/<id>', x)
+        x = re.sub(r'(?i)\b(turno) \d+', r'\1 <id>', x)  # los ids de turno no coinciden (SQLite reutiliza el id borrado)
         if k == 'codigo' and re.fullmatch(r'[A-Z2-9]{6}', x): return '<cod>'
         if k == 'cufe': return '<cufe>'
+        if k == 'ruta' and re.fullmatch(r'#/\w+/\d+', x): return re.sub(r'\d+$', '<id>', x)
+        if k == 'id' and re.fullmatch(r'c\d+', x): return 'c<id>'
+        if k == 'temporal' and re.fullmatch(r'aula\d{4}', x): return '<temporal>'
         if k == 'id' and re.fullmatch(r'x[0-9a-f]{8}', x): return '<xid>'
         if k in ('logo',) and x: return '<logo>'
         x = re.sub(r'\d{4}-\d\d-\d\d \d\d:\d\d:\d\d', '<ts>', x)
@@ -98,10 +108,19 @@ def comparar(nombre, m, ruta, datos=None, files=None, solo_estado=False, binario
     d_ = lambda l: datos(l) if callable(datos) else datos
     a, b = F.req(m, r_(0), d_(0), files), N.req(m, r_(1), d_(1), files)
     total += 1
+    if os.environ.get('VER') and re.search(os.environ['VER'], nombre): print('VER', nombre, a[0], json.dumps(a[1], ensure_ascii=False)[:300], '|', b[0], json.dumps(b[1], ensure_ascii=False)[:300])
     if zip_: ok = a[0] == b[0] and contenido_zip(a[3]) == contenido_zip(b[3])
     elif binario: ok = a[0] == b[0] and a[3] == b[3]
     elif solo_estado or (a[0] >= 400 and a[1] is None): ok = a[0] == b[0]
     else: ok = a[0] == b[0] and norm(a[1]) == norm(b[1])
+    if not ok and zip_:
+        za, zb = contenido_zip(a[3]), contenido_zip(b[3])
+        if not (isinstance(za, dict) and isinstance(zb, dict)): print('   zip: no es zip', type(za), type(zb), a[3][:200], b[3][:200])
+        for n in sorted(set(za) | set(zb)) if isinstance(za, dict) and isinstance(zb, dict) else []:
+            x, y = za.get(n, b''), zb.get(n, b'')
+            if x != y:
+                i = next((k for k in range(min(len(x), len(y))) if x[k] != y[k]), min(len(x), len(y)))
+                print(f'   zip {n}: flask …{x[max(0, i - 150):i + 150]!r}\n   zip {n}: next  …{y[max(0, i - 150):i + 150]!r}')
     if not ok:
         fallas += 1
         da, db_ = json.dumps(norm(a[1]), ensure_ascii=False, sort_keys=True), json.dumps(norm(b[1]), ensure_ascii=False, sort_keys=True)
@@ -136,4 +155,5 @@ ficha = uno("select ficha_id from empresas where id=?", grupo)
 print(f'taller {TALLER}: aprendiz {ap}, empresa {grupo}, ficha {ficha}')
 
 exec(open(os.path.join(AQUI, 'activos_casos.py'), encoding='utf-8').read())
+exec(open(os.path.join(AQUI, 'activos_modulos.py'), encoding='utf-8').read())
 print(f'COMPARACIONES {total}  FALLAS {fallas}')

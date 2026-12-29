@@ -12,7 +12,8 @@ import { ahora, json as jl, num, pesos, type Activos } from './base';
 import { finDeMes } from './documentos';
 
 export const PASOS_CONC = ['punteo', 'clasificar', 'estado', 'asiento', 'verificar'];
-const CAMPOS_ESTADO = ['saldo_extracto', 'transito', 'pendientes', 'errores', 'ajustado_extracto', 'saldo_libros', 'notas_credito', 'notas_debito', 'ajustado_libros'];
+/** Casillas del estado de conciliación (error_empresa le agrega una). Es la misma lista que usa conciliacion_rev. */
+export const CAMPOS_ESTADO = ['saldo_extracto', 'transito', 'pendientes', 'errores', 'ajustado_extracto', 'saldo_libros', 'notas_credito', 'notas_debito', 'ajustado_libros'];
 const vacio = (v: unknown) => v === null || v === undefined || v === '';
 
 export function periodoOk(p: unknown) {
@@ -96,7 +97,7 @@ export function rutasBancos(A: Activos) {
 
   /** Libro y extracto del periodo, sin marcas. */
   async function baseConciliacion(bid: number, periodo: string) {
-    const x = await extracto(bid, periodo);
+    const x = await A.extracto(bid, periodo);
     const [datos, fila] = await conciliacionDatos(bid, periodo);
     const nb = new Set(datos.nb_docs || []);
     const libro = (await libroBanco(bid, periodo)).filter((r) => !nb.has(r.documento_id));
@@ -226,7 +227,7 @@ export function rutasBancos(A: Activos) {
       equipo: await avanceGrupo(c, A.gid(e), await A.bancoExt(bid), periodo), tipo_libro: (await A.infoLibro(c, e)).tipo,
     };
     if (instructor && x) {
-      const sol = solucion(libro, ext, libroIni, x.saldo_inicial);
+      const sol = await A.solucion(libro, ext, libroIni, x.saldo_inicial);
       out.solucion = {
         ok_libro: [...sol.ok_libro].sort((a, b) => a - b), ok_ext: [...sol.ok_ext].sort(), clase: sol.clase, estado: sol.estado,
         notas: sol.notas.map((n: Row) => ({ desc: n.desc, deb: n.deb, cred: n.cred })),
@@ -254,7 +255,7 @@ export function rutasBancos(A: Activos) {
     const bid = parseInt(c.args.get('banco_id') || '0', 10) || 0;
     await A.bancoDe(e.id, bid);
     const p = periodoOk(c.args.get('periodo'));
-    const x = await extracto(bid, p, u.role === 'instructor');
+    const x = await A.extracto(bid, p, u.role === 'instructor');
     if (!x || (u.role !== 'instructor' && !x.publicado)) return json(null);
     return json(x);
   }, 'api_extracto');
@@ -339,7 +340,7 @@ export function rutasBancos(A: Activos) {
     const bid = Math.trunc(Number(d.banco_id || 0)) || 0;
     const b = await A.bancoDe(e.id, bid);
     const p = periodoOk(d.periodo);
-    const x = await extracto(bid, p);
+    const x = await A.extracto(bid, p);
     const u = A.yo(c);
     if (!x || (u.role !== 'instructor' && !x.publicado)) abort(400, 'El extracto de este mes todavía no está publicado');
     const [datos, fila] = await conciliacionDatos(bid, p);
@@ -375,7 +376,7 @@ export function rutasBancos(A: Activos) {
     if (!PASOS_CONC.includes(paso)) abort(400, 'Paso desconocido');
     const { e, b, bid, p } = await abrir(c, d);
     const { x, datos, libro, ext, libroIni } = await baseConciliacion(bid, p);
-    const sol = solucion(libro, ext, libroIni, x!.saldo_inicial);
+    const sol = await A.solucion(libro, ext, libroIni, x!.saldo_inicial);
     const ids = new Set(libro.map((r) => r.id as number));
     const mio = datosDe(datos, A.trabajador(c, e));
     if (!mio.pasos) mio.pasos = {};
@@ -383,7 +384,7 @@ export function rutasBancos(A: Activos) {
     // los pasos anteriores deben seguir bien
     for (const prev of PASOS_CONC.slice(0, PASOS_CONC.indexOf(paso))) {
       if (prev === 'verificar') continue;
-      if (!revisarPaso(prev, mio, sol, b, ids)[0]) {
+      if (!A.revisarPaso(prev, mio, sol, b, ids)[0]) {
         if (!pasos[prev]) pasos[prev] = {};
         pasos[prev].ok = false;
         await guardarDatos(c, e.id, bid, p, datos);
@@ -391,7 +392,7 @@ export function rutasBancos(A: Activos) {
       }
     }
     if (paso === 'verificar' && !(datos.nb_docs && datos.nb_docs.length) && sol.notas.length) return error('Primero registren el asiento de ajuste en los libros');
-    const [ok, det] = revisarPaso(paso, mio, sol, b, ids);
+    const [ok, det] = A.revisarPaso(paso, mio, sol, b, ids);
     if (ok && paso === 'punteo') datos.ok_libro_ref = [...sol.ok_libro].sort((a, z) => a - z);
     if (!pasos[paso]) pasos[paso] = {};
     const st = pasos[paso];

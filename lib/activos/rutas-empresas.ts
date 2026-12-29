@@ -123,9 +123,9 @@ export function rutasEmpresas(A: Activos) {
         }
         out.empresa = e;
         if (e) {
-          e.impresion = await impresionDe(e);
-          e.logo = await logoV(e);
-          e.docdatos = await docdatosDe(e);
+          e.impresion = await A.impresionDe(e);
+          e.logo = await A.logoV(e);
+          e.docdatos = await A.docdatosDe(e);
           out.pendientes = await A.pendientesDe(e.id);
         }
       }
