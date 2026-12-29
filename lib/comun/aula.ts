@@ -4,6 +4,7 @@
  * archivos en el bucket `aula`. Lo que cambia entre talleres (quiénes son los grupos, cómo se califica un
  * ejercicio) lo pone cada taller con un Adaptador; Costos lo instala en lib/costos/aula.ts.
  */
+import { archivoGrande } from '@/lib/server/subidas';
 import { randomBytes } from 'node:crypto';
 import { guardarArchivo, leerArchivo } from '@/lib/server/archivos';
 import { db, type Row } from '@/lib/server/db';
@@ -362,6 +363,8 @@ export function instalarAula(app: TallerApp, A: Adaptador) {
     const datos = a ? await leerArchivo(BUCKET, a.ruta) : null;
     if (!a || !datos) return error('El archivo ya no existe', 404);
     const ver = c.args.get('ver') === '1' && a.ext in TIPOS;
+    const grande = await archivoGrande(BUCKET, a.ruta, datos.length, ver ? undefined : a.nombre);
+    if (grande) return grande;
     return new Response(datos as BodyInit, {
       headers: { 'Content-Type': TIPOS[a.ext] || 'application/octet-stream', 'Content-Disposition': disposicion(a.nombre, !ver), 'Cache-Control': 'no-cache' },
     });

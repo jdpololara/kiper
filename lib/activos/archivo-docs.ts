@@ -7,6 +7,7 @@
 import { randomBytes } from 'node:crypto';
 import { disposicion } from '@/lib/comun/aula';
 import { borrarArchivo, guardarArchivo, leerArchivo } from '@/lib/server/archivos';
+import { archivoGrande } from '@/lib/server/subidas';
 import { db, type Row } from '@/lib/server/db';
 import { abort, error, HttpError, json, type Ctx } from '@/lib/server/taller-app';
 import { ahora, type Activos } from './base';
@@ -122,6 +123,8 @@ export function rutasArchivoDocs(A: Activos) {
     const d = await doc(gid, xid, Number(c.params.did));
     const datos = d.ruta ? await leerArchivo(BUCKET, `archivo/${d.ruta}`) : null;
     if (!datos) abort(404);
+    const grande = await archivoGrande(BUCKET, `archivo/${d.ruta}`, datos.length, c.args.get('bajar') === '1' ? d.nombre || 'archivo' : undefined);
+    if (grande) return grande;
     return new Response(datos as BodyInit, { headers: { 'Content-Type': mime(d.nombre || ''), 'Content-Disposition': disposicion(d.nombre || 'archivo', c.args.get('bajar') === '1'),
       'Cache-Control': 'no-cache' } });
   }, 'ad_ver');

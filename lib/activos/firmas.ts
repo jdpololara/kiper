@@ -12,6 +12,7 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { disposicion } from '@/lib/comun/aula';
 import { borrarArchivo, guardarArchivo, leerArchivo } from '@/lib/server/archivos';
 import { hashClave } from '@/lib/server/claves';
+import { archivoGrande } from '@/lib/server/subidas';
 import { db, intentar, type Row } from '@/lib/server/db';
 import { pyDumps, pyDumpsAscii } from '@/lib/server/py';
 import { abort, error, json, type Ctx } from '@/lib/server/taller-app';
@@ -343,6 +344,8 @@ export function rutasFirmas(A: Activos) {
     }
     const datos = r.archivo ? await leerArchivo(BUCKET, `firmas_docs/${r.archivo}`) : null;
     if (!datos) abort(404);
+    const grande = await archivoGrande(BUCKET, `firmas_docs/${r.archivo}`, datos.length, c.args.get('bajar') === '1' ? r.nombre || 'archivo' : undefined);
+    if (grande) return grande;
     return new Response(datos as BodyInit, { headers: { 'Content-Type': mime(r.nombre || ''), 'Content-Disposition': disposicion(r.nombre || 'archivo', c.args.get('bajar') === '1'),
       'Cache-Control': 'no-cache' } });
   }, 'doc_bajar');
